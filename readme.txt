@@ -193,10 +193,6 @@ With the Webinar plan, use `[meethour_webinar room="your_meeting_id"]`. Visitors
 
 On the Schedule Meeting screen, choose Daily or Weekly under **Repeat**, how often, the weekdays for weekly meetings and an optional end date (within three months).
 
-= How do I cancel a meeting? =
-
-In **Meetings**, hover over the meeting and click **Cancel meeting**. Meet Hour cancels it and notifies the attendees, and the meeting is marked "Cancelled" in the list.
-
 = What happens if I delete a user, meeting, or recording from WordPress? =
 
 When deleting an item, you'll be prompted whether you also want to remove it from the Meet Hour portal:
@@ -224,7 +220,7 @@ The default appearance is determined by the Meet Hour plugin. For additional cus
 = 1.1.0 =
 * Uses Meet Hour PHP SDK 1.2. The access token is refreshed automatically before it expires, so meetings and recordings keep syncing.
 * New: Presentation mode, Share audio and Share video options on the Schedule Meeting screen, next to Whiteboard and LivePad.
-* New: recurring meetings (daily or weekly), "Cancel meeting" in the meetings list, and the `[meethour_webinar]` shortcode.
+* New: recurring meetings (daily or weekly) and the `[meethour_webinar]` shortcode.
 * Security: the meeting sync, recordings sync, contacts and "Reset plugin" requests now need an administrator and a valid nonce. The meeting sync could be started by visitors who weren't signed in, and "Reset plugin" by any signed-in user.
 * The saved Meet Hour password is no longer written into the settings page. Leave the field empty to keep it.
 * Requires PHP 8.1 or newer and WordPress 5.9 or newer (the first WordPress that supports PHP 8.1). The calendar-invite library moves to Carbon 3: every Carbon 2 release has security advisories, so Composer no longer installs it, and the fixed Carbon needs PHP 8.1. Sites on older PHP keep plugin 1.0. Tested with WordPress 7.2 (PHP 8.5) and 5.9 (PHP 8.1). The single meeting page no longer fails on WordPress versions without `get_user()`, and the settings page no longer calls the deprecated `sanitize_url()` there.
