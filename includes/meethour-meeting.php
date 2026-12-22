@@ -1,8 +1,7 @@
 <?php
 if (! defined('ABSPATH')) exit; // Exit if accessed directly
 
-require(MEETHOUR_PLUGIN_FILE  . 'vendor/autoload.php');
-require(MEETHOUR_PLUGIN_FILE  . 'vendor/meethour/php-sdk/src/autoload.php');
+require_once MEETHOUR_PLUGIN_FILE . 'includes/bootstrap.php';
 
 
 use MeetHourApp\Services\MHApiService;
@@ -160,8 +159,11 @@ function meethour_exclude_past_meetings($query)
 
 function meethour_fetch_upcoming_meetings()
 {
+    if (wp_doing_ajax()) {
+        mhvconf_meethour_check_ajax('upcomming_meetings_nonce');
+    }
     $meetHourApiService = new MHApiService();
-    $access_token = get_option('meethour_access_token', '');
+    $access_token = mhvconf_meethour_access_token();
 
     $current_page = get_option('mhvconf_meetings_current_page', 1);
     $total_pages  = get_option('mhvconf_meetings_total_pages', null);
@@ -241,7 +243,6 @@ function meethour_fetch_upcoming_meetings()
 }
 
 add_action('wp_ajax_meethour_fetch_upcoming_meetings', 'meethour_fetch_upcoming_meetings');
-add_action('wp_ajax_nopriv_meethour_fetch_upcoming_meetings', 'meethour_fetch_upcoming_meetings');
 
 
 add_action('wp_trash_post', 'mhvconf_Archive_Meethour_Post', 1, 1);
@@ -259,7 +260,7 @@ function mhvconf_Archive_Meethour_Post($post_id)
         $meetHourApiService = new MHApiService();
         $post = get_post($post_id);
         $post_type = $post->post_type;
-        $token = get_option('meethour_access_token', '');
+        $token = mhvconf_meethour_access_token();
         if ($post_type == 'mhvconf_meetings') {
             $meeting_id = get_post_meta($post_id, 'meeting_id', true);
             $body = new ArchiveMeeting($meeting_id);
@@ -288,7 +289,7 @@ function mhvconf_erase_meet_post($post_id)
     $meetHourApiService = new MHApiService();
     $post = get_post($post_id);
     $post_type = $post->post_type;
-    $token = get_option('meethour_access_token', '');
+    $token = mhvconf_meethour_access_token();
     $meeting_id = get_post_meta($post_id, 'meeting_id', true);
 
     if ($meeting_delete == 'yes') {
@@ -703,3 +704,60 @@ add_action('init', function () {
         $wp_rewrite->set_permalink_structure('?p=/%post_id%/');
     }
 });
+
+
+// "Cancel meeting" row action: cancels the meeting in Meet Hour (attendees are notified by Meet Hour) and keeps the
+// WordPress post, marked as cancelled.
+add_filter('post_row_actions', 'mhvconf_meethour_cancel_row_action', 10, 2);
+function mhvconf_meethour_cancel_row_action($actions, $post)
+{
+    if ($post->post_type !== 'mhvconf_meetings' || ! current_user_can('manage_options')) {
+        return $actions;
+    }
+    $meeting_id = get_post_meta($post->ID, 'meeting_id', true);
+    if (empty($meeting_id) || get_post_meta($post->ID, 'meeting_cancelled', true)) {
+        return $actions;
+    }
+    $url = wp_nonce_url(
+        admin_url('admin-post.php?action=mhvconf_cancel_meeting&post=' . $post->ID),
+        'mhvconf_cancel_meeting_' . $post->ID
+    );
+    $actions['mhvconf_cancel'] = '<a href="' . esc_url($url) . '" onclick="return confirm(\'' . esc_js(__('Cancel this meeting in Meet Hour?', 'meethour')) . '\');">' . esc_html__('Cancel meeting', 'meethour') . '</a>';
+
+    return $actions;
+}
+
+add_action('admin_post_mhvconf_cancel_meeting', 'mhvconf_meethour_cancel_meeting');
+function mhvconf_meethour_cancel_meeting()
+{
+    $post_id = isset($_GET['post']) ? absint($_GET['post']) : 0;
+    if (! current_user_can('manage_options')) {
+        wp_die('Not allowed.');
+    }
+    check_admin_referer('mhvconf_cancel_meeting_' . $post_id);
+
+    $meeting_id = get_post_meta($post_id, 'meeting_id', true);
+    if ($meeting_id && get_post_type($post_id) === 'mhvconf_meetings') {
+        $response = mhvconf_meethour_api(function ($client) use ($meeting_id) {
+            return $client->meetings->cancelMeeting(['meeting_id' => $meeting_id]);
+        });
+        if ($response !== null) {
+            update_post_meta($post_id, 'meeting_cancelled', 1);
+            set_transient('meethour_success_message', 'Meeting cancelled.', 30);
+        }
+    }
+
+    wp_safe_redirect(admin_url('edit.php?post_type=mhvconf_meetings'));
+    exit;
+}
+
+// Shows "Cancelled" next to the title of cancelled meetings.
+add_filter('display_post_states', 'mhvconf_meethour_cancelled_state', 10, 2);
+function mhvconf_meethour_cancelled_state($states, $post)
+{
+    if ($post->post_type === 'mhvconf_meetings' && get_post_meta($post->ID, 'meeting_cancelled', true)) {
+        $states['mhvconf_cancelled'] = __('Cancelled', 'meethour');
+    }
+
+    return $states;
+}

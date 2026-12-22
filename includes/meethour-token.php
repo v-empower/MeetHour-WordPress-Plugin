@@ -2,16 +2,12 @@
 if (! defined('ABSPATH')) exit; // Exit if accessed directly
 
 
-require(MEETHOUR_PLUGIN_FILE  . 'vendor/autoload.php');
-require(MEETHOUR_PLUGIN_FILE  . 'vendor/meethour/php-sdk/src/autoload.php');
+require_once MEETHOUR_PLUGIN_FILE . 'includes/bootstrap.php';
 
-use MeetHourApp\Services\MHApiService;
-use MeetHourApp\Types\Login;
 
 
 function meethour_token_page()
 {
-    $meetHourApiService = new MHApiService();
     $wordpress_user_data = mhvconf_get_wordpress_users();
 
     // Handle form submission for token generation
@@ -25,38 +21,40 @@ function meethour_token_page()
             wp_die('Security check failed.');
         }
 
-        $client_id = sanitize_text_field($_POST['client_id']);
-        $client_secret = sanitize_text_field($_POST['client_secret']);
-        $api_key = sanitize_text_field($_POST['api_key']);
+        $client_id = sanitize_text_field(wp_unslash($_POST['client_id'] ?? ''));
+        $client_secret = sanitize_text_field(wp_unslash($_POST['client_secret'] ?? ''));
+        $api_key = sanitize_text_field(wp_unslash($_POST['api_key'] ?? ''));
         update_option('meethour_api_key', $api_key);
-        $username = sanitize_email($_POST['username']);
-        $login_page_url = sanitize_url($_POST['login-page']);
+        $username = sanitize_email(wp_unslash($_POST['username'] ?? ''));
+        $login_page_url = sanitize_url(wp_unslash($_POST['login-page'] ?? ''));
         update_option('mhvconf_login_page_url', $login_page_url);
-        $password = isset($_POST['password'])
-            ? sanitize_text_field(wp_unslash($_POST['password']))
-            : '';
-        $grant_type = "password";
-        $main_user = sanitize_text_field($_POST['main_user']);
+        // The password field is never filled in from the database; left empty, the saved password is used.
+        $password = isset($_POST['password']) ? sanitize_text_field(wp_unslash($_POST['password'])) : '';
+        if ($password === '') {
+            $password = (string) get_option('meethour_password', '');
+        }
+        $main_user = sanitize_text_field(wp_unslash($_POST['main_user'] ?? ''));
         update_option('meethour_main_user', $main_user);
 
-        $body = new Login($client_id, $client_secret, $grant_type, $username, $password);
-        $response = $meetHourApiService->login($body);
         wp_register_script('my_plugin_reload', false);
         wp_add_inline_script('my_plugin_reload', 'window.location.reload();');
 
-        $body = json_decode(wp_remote_retrieve_body($response->access_token), true);
-        if (isset($response->access_token)) {
-            update_option('meethour_access_token', $response->access_token);
-            update_option('meethour_access_token_expirey', $response->expires_in);
+        try {
+            $client = new \MeetHourApp\Client\MeetHourClient([
+                'client_id' => $client_id,
+                'client_secret' => $client_secret,
+                'user_agent' => 'meethour-wordpress/' . MEETHOUR_PLUGIN_VERSION,
+            ]);
+            $response = $client->login(['username' => $username, 'password' => $password]);
+            mhvconf_meethour_store_tokens($response);
             update_option('meethour_client_id', $client_id);
             update_option('meethour_client_secret', $client_secret);
             update_option('meethour_username', $username);
             update_option('meethour_password', $password);
-            wp_enqueue_script('my_plugin_reload');
-        } else {
-            set_transient('meethour_error_message', 'Access Token Could not be Generated : ' . $response->message, 30);
-            wp_enqueue_script('my_plugin_reload');
+        } catch (\MeetHourApp\Exceptions\MeetHourException $e) {
+            set_transient('meethour_error_message', 'Access Token Could not be Generated : ' . $e->getMessage(), 30);
         }
+        wp_enqueue_script('my_plugin_reload');
     }
     $access_token = get_option('meethour_access_token', '');
 
@@ -87,7 +85,7 @@ function meethour_token_page()
                     </tr>
                     <tr>
                         <th><label for="password">Password</label></th>
-                        <td><input type="password" id="password" value='<?php echo esc_html(get_option('meethour_password', '')); ?>' name="password" class="regular-text" required></td>
+                        <td><input type="password" id="password" value="" name="password" class="regular-text" autocomplete="new-password" <?php echo get_option('meethour_password', '') === '' ? 'required' : 'placeholder="' . esc_attr__('Saved. Leave empty to keep it.', 'meethour') . '"'; ?>></td>
                     </tr>
                     <tr>
                         <th><label for="main_user">Owners</label></th>

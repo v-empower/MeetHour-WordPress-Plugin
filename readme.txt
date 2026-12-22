@@ -3,7 +3,7 @@ Tags: Meet Hour Video Conference, meetings, meethour, meet, hour, schedule meeti
 Requires at least: 5.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -183,7 +183,19 @@ The **Sync Upcoming Meetings from Meet Hour** button fetches only future meeting
 
 = How can I embed a meeting or recording into a post or page? =
 
-Use shortcodes to embed meetings and recordings. For a meeting, use `[meethour meeting_id="your_meeting_id"]`. For a recording, use `[meethour recording_id="your_recording_id"]`. Simply paste the shortcode into any post or page where you want the content to appear.
+Use shortcodes to embed meetings and recordings. For a meeting, use `[meethour meeting_id="your_meeting_id"]`. For a recording, use `[meethour recording_id="your_recording_id"]`. Simply paste the shortcode into any post or page where you want the content to appear. Add `style="..."` to set the CSS of the embed.
+
+= How do I embed a webinar? =
+
+With the Webinar plan, use `[meethour_webinar room="your_meeting_id"]`. Visitors watch as audience members (`role="visitor"`, the default); `role="participant"`, `role="presenter"` or `role="panelist"` let them take part. Signed-in WordPress users join with their own name and email.
+
+= How do I schedule a recurring meeting? =
+
+On the Schedule Meeting screen, choose Daily or Weekly under **Repeat**, how often, the weekdays for weekly meetings and an optional end date (within three months).
+
+= How do I cancel a meeting? =
+
+In **Meetings**, hover over the meeting and click **Cancel meeting**. Meet Hour cancels it and notifies the attendees, and the meeting is marked "Cancelled" in the list.
 
 = What happens if I delete a user, meeting, or recording from WordPress? =
 
@@ -208,6 +220,13 @@ Each time you click **Fetch Meet Hour Meetings** or **Fetch Meet Hour Recordings
 
 The default appearance is determined by the Meet Hour plugin. For additional customization, you may integrate with other plugins or modify your site's CSS to style the embedded content according to your preferences.
 == Changelog ==
+
+= 1.1.0 =
+* Uses Meet Hour PHP SDK 1.2. The access token is refreshed automatically before it expires, so meetings and recordings keep syncing.
+* New: recurring meetings (daily or weekly), "Cancel meeting" in the meetings list, and the `[meethour_webinar]` shortcode.
+* Security: the meeting sync, recordings sync, contacts and "Reset plugin" requests now need an administrator and a valid nonce. The meeting sync could be started by visitors who weren't signed in, and "Reset plugin" by any signed-in user.
+* The saved Meet Hour password is no longer written into the settings page. Leave the field empty to keep it.
+* Fixed: PHP notices from the `[meethour]` shortcode (`mstyle`/`rstyle`), the conference script URL, and the role being re-saved on every page load.
 
 To read the changelog for the latest Meet Hour release, please navigate to the <a target="_blank" href="https://github.com/v-empower/MeetHour-WordPress-Plugin">release page</a>.
 

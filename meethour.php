@@ -3,7 +3,9 @@
  * Plugin Name: Meet Hour Video Conference
  * Description: Discover the power of video conferencing with Meet Hour. Learn what video conferencing is, explore its diverse applications across industries, and find out why Meet Hour stands out as your preferred choice. Explore key features, reliability, and seamless integration options for your technology stacks. Join the future of remote collaboration with Meet Hour.
  * Plugin URI: https://meethour.io
- * Version: 1.0
+ * Version: 1.1.0
+ * Requires at least: 5.0
+ * Requires PHP: 7.4
  * Author: Meet Hour LLC 
  * Author URI: https://meethour.io/
  * License: GPLv2 or later
@@ -14,6 +16,13 @@ if (! defined('ABSPATH')) exit; // Exit if accessed directly
 
 
 define('MEETHOUR_PLUGIN_FILE',  plugin_dir_path(__FILE__));
+define('MEETHOUR_PLUGIN_VERSION', '1.1.0');
+
+require_once MEETHOUR_PLUGIN_FILE . 'includes/bootstrap.php';
+
+if (! defined('MEETHOUR_SDK_LOADED')) {
+    return; // bootstrap.php shows an admin notice; nothing else can run without the SDK.
+}
 
 include("includes/frontend-scripts.php");
 include("includes/meethour-recording.php");
@@ -23,6 +32,7 @@ include("includes/meethour-guests.php");
 include("includes/meethour-scheduler.php");
 include("includes/readme-meethour-page.php");
 include("includes/meethour-instant.php");
+include("includes/meethour-webinar.php");
 
 
 // Create the admin menu items
@@ -74,15 +84,18 @@ function mhvconf_meethour_admin_menu()
 // adds the menus and sub menus
 add_action('admin_menu', 'mhvconf_meethour_admin_menu');
 
-// adding Meet Hour Role to the users of wordpress
-add_role('meethour', 'Meet Hour', array(
-    'read' => true,
-    'create_posts' => true,
-    'edit_posts' => true,
-    'edit_others_posts' => true,
-    'publish_posts' => true,
-    'manage_categories' => true,
-));
+// adding Meet Hour Role to the users of wordpress (on activation: add_role writes to the options table)
+function mhvconf_meethour_add_role()
+{
+    add_role('meethour', 'Meet Hour', array(
+        'read' => true,
+        'create_posts' => true,
+        'edit_posts' => true,
+        'edit_others_posts' => true,
+        'publish_posts' => true,
+        'manage_categories' => true,
+    ));
+}
 
 // removing the trash, edit, view from the mhvconf_recordings page
 add_filter('post_row_actions', 'mhvconf_clear_row_actions', 10, 1);
@@ -105,13 +118,16 @@ function mhvconf_meethour_shortcode($atts)
     $atts = shortcode_atts(array(
         'recording_id' => '',
         'meeting_id'   => null,
-        'style'        => ''
+        'style'        => '',
+        'mstyle'       => '',
+        'rstyle'       => ''
     ), $atts, 'meethour');
 
     $meeting_id   = $atts['meeting_id'];
     $recording_id = $atts['recording_id'];
-    $mstyle        = $atts['mstyle'];
-    $rstyle        = $atts['rstyle'];
+    // style applies to whichever is shown; mstyle / rstyle set the meeting / recording style on their own.
+    $mstyle        = $atts['mstyle'] !== '' ? $atts['mstyle'] : $atts['style'];
+    $rstyle        = $atts['rstyle'] !== '' ? $atts['rstyle'] : $atts['style'];
 
     // Default style if no custom style is provided
     $default_mstyle = 'width: 100vh; display: flex; height: 100vh; border: 0px; justify-content: center; align-items: center;';
@@ -124,9 +140,15 @@ function mhvconf_meethour_shortcode($atts)
     }
 
     if ($recording_id) {
+        $recording_id = absint($recording_id);
+        if (get_post_type($recording_id) !== 'mhvconf_recordings') {
+            return '';
+        }
         $video_url = get_post_meta($recording_id, 'recording_path', true);
         return '<video controls style="' . esc_attr($final_rstyle) . '"><source src="' . esc_url($video_url) . '" type="video/mp4">Your browser does not support the video tag.</video>';
     }
+
+    return '';
 }
 
 
@@ -170,6 +192,9 @@ function mhvconf_meethour_deactivate()
     };
     remove_role('meethour');
     delete_option('meethour_access_token');
+    delete_option('meethour_refresh_token');
+    delete_option('meethour_access_token_expirey');
+    delete_option('meethour_access_token_expires_at');
     delete_option('meethour_client_id');
     delete_option('meethour_client_secret');
     delete_option('meethour_username');
@@ -183,7 +208,15 @@ function mhvconf_meethour_deactivate()
     delete_option('mhvconf_recordings_post_limit');
     delete_option('mhvconf_meetings_post_limit');
 }
-add_action('wp_ajax_mhvconf_meethour_deactivate', 'mhvconf_meethour_deactivate'); // For logged-in users 
+// "Reset plugin" button: only an administrator, with the nonce the button sends.
+function mhvconf_meethour_reset_plugin()
+{
+    mhvconf_meethour_check_ajax('reset_plugin_nonce');
+    mhvconf_meethour_deactivate();
+    mhvconf_meethour_add_role();
+    wp_send_json_success('Plugin reset.');
+}
+add_action('wp_ajax_mhvconf_meethour_deactivate', 'mhvconf_meethour_reset_plugin');
 
 add_filter('plugin_action_links_' . plugin_basename(__FILE__), 'mhvconf_action_links');
 
@@ -197,6 +230,8 @@ function mhvconf_action_links($links)
 // Activation Hook
 function mhvconf_meethour_activate_plugin()
 {
+    mhvconf_meethour_add_role();
+
     // Register custom post type
     meethour_register_meeting_post_type();
 
