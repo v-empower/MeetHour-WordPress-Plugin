@@ -44,6 +44,7 @@ function meethour_token_page()
                 'client_id' => $client_id,
                 'client_secret' => $client_secret,
                 'user_agent' => 'meethour-wordpress/' . MEETHOUR_PLUGIN_VERSION,
+                'base_url' => mhvconf_meethour_base_url(),
             ]);
             $response = $client->login(['username' => $username, 'password' => $password]);
             mhvconf_meethour_store_tokens($response);

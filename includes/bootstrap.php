@@ -40,6 +40,17 @@ function mhvconf_meethour_store_tokens($response)
 }
 
 /**
+ * The Meet Hour API address. https://api.meethour.io unless the site sets the MEETHOUR_BASE_URL constant in
+ * wp-config.php (for a staging or self-hosted API) or changes it with the 'mhvconf_meethour_base_url' filter.
+ */
+function mhvconf_meethour_base_url(): string
+{
+    $base_url = defined('MEETHOUR_BASE_URL') && MEETHOUR_BASE_URL ? (string) MEETHOUR_BASE_URL : 'https://api.meethour.io';
+
+    return rtrim((string) apply_filters('mhvconf_meethour_base_url', $base_url), '/');
+}
+
+/**
  * A MeetHourClient with the saved credentials and tokens.
  */
 function mhvconf_meethour_client(): MeetHourClient
@@ -50,6 +61,7 @@ function mhvconf_meethour_client(): MeetHourClient
         'access_token' => get_option('meethour_access_token', ''),
         'refresh_token' => get_option('meethour_refresh_token', ''),
         'user_agent' => 'meethour-wordpress/' . MEETHOUR_PLUGIN_VERSION,
+        'base_url' => mhvconf_meethour_base_url(),
     ], function ($value) {
         return $value !== '' && $value !== null;
     }));

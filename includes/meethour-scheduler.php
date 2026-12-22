@@ -16,7 +16,7 @@ use Spatie\IcalendarGenerator\Properties\TextProperty;
 function mhvconf_fetch_timeZone()
 {
     $access_token = mhvconf_meethour_access_token();
-    $meetHourApiService = new MHApiService();
+    $meetHourApiService = new MHApiService(mhvconf_meethour_base_url());
     $response = $meetHourApiService->timezone($access_token);
     if ($response->success == false) {
         set_transient('meethour_error_message', $response->message, 30); // store the error message for 30 seconds
@@ -58,7 +58,7 @@ function meethour_render_meeting_details_meta_box($post)
 
     if (empty(get_post_meta($post_id, 'attendes', true)) && !empty($meeting_id)) {
         $access_token = mhvconf_meethour_access_token();
-        $meetHourApiService = new MHApiService();
+        $meetHourApiService = new MHApiService(mhvconf_meethour_base_url());
         $body = new ViewMeeting($meeting_id);
         $response = $meetHourApiService->viewMeeting($access_token, $body);
         if ($response->success == false) {
@@ -290,7 +290,7 @@ add_action('save_post_mhvconf_meetings', 'meethour_save_meeting_details');
 function meethour_save_meeting_details($post_id)
 {
     remove_action('save_post_mhvconf_meetings', 'meethour_save_meeting_details');
-    $meetHourApiService = new MHApiService();
+    $meetHourApiService = new MHApiService(mhvconf_meethour_base_url());
 
     $post_meeting_id = get_post_meta($post_id, 'meeting_id', true);
 

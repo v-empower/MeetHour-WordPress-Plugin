@@ -12,7 +12,7 @@ use MeetHourApp\Types\ScheduleMeeting;
 function mhvconf_meethour_Instant_page()
 {
     // Get access token
-    $meetHourApiService = new MHApiService();
+    $meetHourApiService = new MHApiService(mhvconf_meethour_base_url());
 
     $access_token = mhvconf_meethour_access_token();
 

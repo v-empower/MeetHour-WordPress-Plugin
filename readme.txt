@@ -185,6 +185,10 @@ The **Sync Upcoming Meetings from Meet Hour** button fetches only future meeting
 
 Use shortcodes to embed meetings and recordings. For a meeting, use `[meethour meeting_id="your_meeting_id"]`. For a recording, use `[meethour recording_id="your_recording_id"]`. Simply paste the shortcode into any post or page where you want the content to appear. Add `style="..."` to set the CSS of the embed.
 
+= Can the plugin use a staging or self-hosted Meet Hour API? =
+
+Yes. Add `define('MEETHOUR_BASE_URL', 'https://api.example.com');` to wp-config.php, or return the address from the `mhvconf_meethour_base_url` filter. The default is https://api.meethour.io.
+
 = How do I embed a webinar? =
 
 With the Webinar plan, use `[meethour_webinar room="your_meeting_id"]`. Visitors watch as audience members (`role="visitor"`, the default); `role="participant"`, `role="presenter"` or `role="panelist"` let them take part. Signed-in WordPress users join with their own name and email.
@@ -220,7 +224,7 @@ The default appearance is determined by the Meet Hour plugin. For additional cus
 = 1.1.0 =
 * Uses Meet Hour PHP SDK 1.2. The access token is refreshed automatically before it expires, so meetings and recordings keep syncing.
 * New: Presentation mode, Share audio and Share video options on the Schedule Meeting screen, next to Whiteboard and LivePad.
-* New: recurring meetings (daily or weekly) and the `[meethour_webinar]` shortcode.
+* New: recurring meetings (daily or weekly), the `[meethour_webinar]` shortcode, and a configurable API address (`MEETHOUR_BASE_URL` constant or `mhvconf_meethour_base_url` filter).
 * Security: the meeting sync, recordings sync, contacts and "Reset plugin" requests now need an administrator and a valid nonce. The meeting sync could be started by visitors who weren't signed in, and "Reset plugin" by any signed-in user.
 * The saved Meet Hour password is no longer written into the settings page. Leave the field empty to keep it.
 * Requires PHP 8.1 or newer and WordPress 5.9 or newer (the first WordPress that supports PHP 8.1). The calendar-invite library moves to Carbon 3: every Carbon 2 release has security advisories, so Composer no longer installs it, and the fixed Carbon needs PHP 8.1. Sites on older PHP keep plugin 1.0. Tested with WordPress 7.2 (PHP 8.5) and 5.9 (PHP 8.1). The single meeting page no longer fails on WordPress versions without `get_user()`, and the settings page no longer calls the deprecated `sanitize_url()` there.
