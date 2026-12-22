@@ -26,7 +26,7 @@ function meethour_token_page()
         $api_key = sanitize_text_field(wp_unslash($_POST['api_key'] ?? ''));
         update_option('meethour_api_key', $api_key);
         $username = sanitize_email(wp_unslash($_POST['username'] ?? ''));
-        $login_page_url = sanitize_url(wp_unslash($_POST['login-page'] ?? ''));
+        $login_page_url = esc_url_raw(wp_unslash($_POST['login-page'] ?? ''));
         update_option('mhvconf_login_page_url', $login_page_url);
         // The password field is never filled in from the database; left empty, the saved password is used.
         $password = isset($_POST['password']) ? sanitize_text_field(wp_unslash($_POST['password'])) : '';

@@ -1,7 +1,7 @@
 === Meet Hour Video Conference ===
 Tags: Meet Hour Video Conference, meetings, meethour, meet, hour, schedule meetings, Quick meetings,  recordings, Meet Hour Video Conference, Video Conference
 Requires at least: 5.0
-Tested up to: 6.7
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.1.0
 License: GPLv2 or later
@@ -226,6 +226,7 @@ The default appearance is determined by the Meet Hour plugin. For additional cus
 * New: recurring meetings (daily or weekly), "Cancel meeting" in the meetings list, and the `[meethour_webinar]` shortcode.
 * Security: the meeting sync, recordings sync, contacts and "Reset plugin" requests now need an administrator and a valid nonce. The meeting sync could be started by visitors who weren't signed in, and "Reset plugin" by any signed-in user.
 * The saved Meet Hour password is no longer written into the settings page. Leave the field empty to keep it.
+* Tested with WordPress 7.2 (PHP 8.5), 6.0, 5.3 and 5.0 (PHP 7.4). The single meeting page no longer fails on WordPress versions without `get_user()`, and the settings page no longer calls the deprecated `sanitize_url()` there.
 * Fixed: PHP notices from the `[meethour]` shortcode (`mstyle`/`rstyle`), the conference script URL, and the role being re-saved on every page load.
 
 To read the changelog for the latest Meet Hour release, please navigate to the <a target="_blank" href="https://github.com/v-empower/MeetHour-WordPress-Plugin">release page</a>.

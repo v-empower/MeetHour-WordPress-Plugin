@@ -8,7 +8,7 @@ use MeetHourApp\Types\GenerateJwt;
 
 require_once MEETHOUR_PLUGIN_FILE . 'includes/bootstrap.php';
 
-$user = get_user(get_current_user_id());
+$user = wp_get_current_user(); // get_user() only exists in recent WordPress versions
 $post_id = get_the_ID();
 $meetHourApiService = new MHApiService();
 $token = mhvconf_meethour_access_token();
