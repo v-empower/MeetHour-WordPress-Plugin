@@ -573,9 +573,10 @@ add_filter('register_post_type_args', 'mhvconf_meetings_update_post_type_args', 
 function mhvconf_meetings_post_status_filter()
 {
     global $post_type;
-    global $post_status;
 
     if ('mhvconf_meetings' === $post_type) {
+        // The global $post_status is an array on edit.php; the selected filter is the request's post_status.
+        $current = isset($_GET['post_status']) ? sanitize_key(wp_unslash($_GET['post_status'])) : 'all'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only list filter
         $statuses = array(
             'all'      => __('All statuses', 'meet-hour-video-conference'),
             'publish'  => __('Published', 'meet-hour-video-conference'),
@@ -586,7 +587,7 @@ function mhvconf_meetings_post_status_filter()
     ?>
         <select name="post_status">
             <?php foreach ($statuses as $status => $label) : ?>
-                <option value="<?php echo esc_attr($status); ?>" <?php selected($post_status, $status); ?>>
+                <option value="<?php echo esc_attr($status); ?>" <?php selected($current, $status); ?>>
                     <?php echo esc_html($label); ?>
                 </option>
             <?php endforeach; ?>
