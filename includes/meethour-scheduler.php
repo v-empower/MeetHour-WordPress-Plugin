@@ -227,6 +227,15 @@ function meethour_render_meeting_details_meta_box($post)
                 <br />
                 <input type="checkbox" name="options[]" value="WHITE_BOARD" id="vertical-checkbox-WhiteBoard" checked="">
                 <label for="vertical-checkbox-WhiteBoard">WhiteBoard</label>
+                <br />
+                <input type="checkbox" name="options[]" value="PRESENTATION_MODE" id="vertical-checkbox-presentation-mode" checked="">
+                <label for="vertical-checkbox-presentation-mode">Presentation mode</label>
+                <br />
+                <input type="checkbox" name="options[]" value="SHARE_AUDIO" id="vertical-checkbox-share-audio" checked="">
+                <label for="vertical-checkbox-share-audio">Share audio</label>
+                <br />
+                <input type="checkbox" name="options[]" value="SHARE_VIDEO" id="vertical-checkbox-share-video" checked="">
+                <label for="vertical-checkbox-share-video">Share video</label>
             </td>
         </tr>
         <p id="api-options" style="display: none;"><?php echo esc_html(get_post_meta($post_id, 'options', true)) ?></p>
@@ -393,6 +402,12 @@ function meethour_save_meeting_details($post_id)
         $duration_hr = absint($_POST['duration_hr'] ?? 1);
         $duration_min = absint($_POST['duration_min'] ?? 30);
         $options = map_deep(wp_unslash($_POST['options']), 'sanitize_text_field');
+        // Presentation mode, Share audio, Share video: sent as 1/0 so unchecking one also turns it off when editing
+        // (on edit, a key missing from options[] leaves the saved value as it is).
+        $share_options = array();
+        foreach (array('PRESENTATION_MODE' => 'presentation_mode', 'SHARE_AUDIO' => 'share_audio', 'SHARE_VIDEO' => 'share_video') as $mh_option => $mh_field) {
+            $share_options[$mh_field] = in_array($mh_option, (array) $options, true) ? 1 : 0;
+        }
         $instructions = sanitize_text_field(wp_unslash($_POST['comment']));
 
         if ($post_meeting_id == NULL) {
@@ -409,6 +424,9 @@ function meethour_save_meeting_details($post_id)
             $scheduleBody->duration_min = $duration_min;
             $scheduleBody->instructions = $instructions;
             foreach ($recurrence as $key => $value) {
+                $scheduleBody->$key = $value;
+            }
+            foreach ($share_options as $key => $value) {
                 $scheduleBody->$key = $value;
             }
             $scheduleresponse = $meetHourApiService->scheduleMeeting(
@@ -582,6 +600,9 @@ function meethour_save_meeting_details($post_id)
             $updateBody->duration_min = $duration_min;
             $updateBody->instructions = $instructions;
             foreach ($recurrence as $key => $value) {
+                $updateBody->$key = $value;
+            }
+            foreach ($share_options as $key => $value) {
                 $updateBody->$key = $value;
             }
             $editresponse = $meetHourApiService->editMeeting(
