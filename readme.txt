@@ -1,8 +1,8 @@
 === Meet Hour Video Conference ===
 Tags: Meet Hour Video Conference, meetings, meethour, meet, hour, schedule meetings, Quick meetings,  recordings, Meet Hour Video Conference, Video Conference
-Requires at least: 5.0
+Requires at least: 5.9
 Tested up to: 7.2
-Requires PHP: 7.4
+Requires PHP: 8.1
 Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -227,7 +227,7 @@ The default appearance is determined by the Meet Hour plugin. For additional cus
 * New: recurring meetings (daily or weekly), "Cancel meeting" in the meetings list, and the `[meethour_webinar]` shortcode.
 * Security: the meeting sync, recordings sync, contacts and "Reset plugin" requests now need an administrator and a valid nonce. The meeting sync could be started by visitors who weren't signed in, and "Reset plugin" by any signed-in user.
 * The saved Meet Hour password is no longer written into the settings page. Leave the field empty to keep it.
-* Tested with WordPress 7.2 (PHP 8.5), 6.0, 5.3 and 5.0 (PHP 7.4). The single meeting page no longer fails on WordPress versions without `get_user()`, and the settings page no longer calls the deprecated `sanitize_url()` there.
+* Requires PHP 8.1 or newer and WordPress 5.9 or newer (the first WordPress that supports PHP 8.1). The calendar-invite library moves to Carbon 3: every Carbon 2 release has security advisories, so Composer no longer installs it, and the fixed Carbon needs PHP 8.1. Sites on older PHP keep plugin 1.0. Tested with WordPress 7.2 (PHP 8.5) and 5.9 (PHP 8.1). The single meeting page no longer fails on WordPress versions without `get_user()`, and the settings page no longer calls the deprecated `sanitize_url()` there.
 * Fixed: PHP notices from the `[meethour]` shortcode (`mstyle`/`rstyle`), the conference script URL, and the role being re-saved on every page load.
 
 To read the changelog for the latest Meet Hour release, please navigate to the <a target="_blank" href="https://github.com/v-empower/MeetHour-WordPress-Plugin">release page</a>.

@@ -1,7 +1,7 @@
 {
     "require": {
         "meethour/php-sdk": "^1.2",
-        "meethour/meethour-ical-generator": "dev-master"
+        "meethour/meethour-ical-generator": "dev-feat/carbon-3 as dev-master"
     },
     "repositories": [
         {
@@ -11,7 +11,7 @@
     ],
     "config": {
         "platform": {
-            "php": "7.4"
+            "php": "8.1"
         }
     }
 }

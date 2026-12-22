@@ -4,8 +4,8 @@
  * Description: Discover the power of video conferencing with Meet Hour. Learn what video conferencing is, explore its diverse applications across industries, and find out why Meet Hour stands out as your preferred choice. Explore key features, reliability, and seamless integration options for your technology stacks. Join the future of remote collaboration with Meet Hour.
  * Plugin URI: https://meethour.io
  * Version: 1.1.0
- * Requires at least: 5.0
- * Requires PHP: 7.4
+ * Requires at least: 5.9
+ * Requires PHP: 8.1
  * Author: Meet Hour LLC 
  * Author URI: https://meethour.io/
  * License: GPLv2 or later
