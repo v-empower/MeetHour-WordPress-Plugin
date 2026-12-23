@@ -128,7 +128,7 @@ At Meet Hour, we understand the importance of fundraising in today's dynamic wor
 
 == Installation ==
 = Generating Access Code =
-After activating the plugin, head over to the [Meet Hour Developer Portal](https://portal.meethour.io/customer/developers). You'll need a developer account to access this page.
+After activating the plugin, head over to the [Meet Hour Developer Portal](https://portal.meethour.io/customer/developers). You'll need a developer account to access this page. The free trial is 2 days without a card, or 5 days if you add a card.
 
 *   **Find Your Credentials**: In the **Developer** section, locate your **Client ID**, **Client Secret**, and **API Key**.
     
@@ -223,7 +223,7 @@ The default appearance is determined by the Meet Hour plugin. For additional cus
 
 = 1.1.0 =
 * Uses Meet Hour PHP SDK 1.2. The access token is refreshed automatically before it expires, so meetings and recordings keep syncing.
-* New: Presentation mode, Share audio and Share video options on the Schedule Meeting screen, next to Whiteboard and LivePad.
+* New: Presentation mode, Share audio and Share video options on the Schedule Meeting screen, next to Whiteboard and LivePad. Editing a meeting synced from Meet Hour now shows the options that are off as unchecked.
 * New: recurring meetings (daily or weekly), the `[meethour_webinar]` shortcode, and a configurable API address (`MEETHOUR_BASE_URL` constant or `mhvconf_meethour_base_url` filter).
 * Security: the meeting sync, recordings sync, contacts and "Reset plugin" requests now need an administrator and a valid nonce. The meeting sync could be started by visitors who weren't signed in, and "Reset plugin" by any signed-in user.
 * The saved Meet Hour password is no longer written into the settings page. Leave the field empty to keep it.
