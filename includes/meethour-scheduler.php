@@ -238,7 +238,11 @@ function meethour_render_meeting_details_meta_box($post)
                 <label for="vertical-checkbox-share-video">Share video</label>
             </td>
         </tr>
-        <p id="api-options" style="display: none;"><?php echo esc_html(get_post_meta($post_id, 'options', true)) ?></p>
+        <?php
+        // Saved options: a JSON object of settings from a synced meeting (KEY => 1/0), or the list of checked keys after saving here.
+        $mh_saved_options = get_post_meta($post_id, 'options', true);
+        ?>
+        <p id="api-options" style="display: none;"><?php echo esc_html(is_array($mh_saved_options) ? wp_json_encode(array_values($mh_saved_options)) : (string) $mh_saved_options) ?></p>
         <tr>
             <th><label for="recurring_meetings">Moderator Options</label></th>
             <td>
