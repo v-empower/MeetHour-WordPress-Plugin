@@ -114,6 +114,41 @@ function mhvconf_meethour_api(callable $call)
 }
 
 /**
+ * The 1.x MHApiService, for the screens that still use it. Since PHP SDK 1.2 a request that cannot reach the API
+ * throws MHApiException instead of returning null. This wrapper catches it, saves the error for the admin notice and
+ * returns a failed response object ({success: false, message}), the shape those screens already check.
+ */
+final class MHVConf_Legacy_Api
+{
+    /** @var \MeetHourApp\Services\MHApiService */
+    private $service;
+
+    public function __construct(string $base_url)
+    {
+        $this->service = new \MeetHourApp\Services\MHApiService($base_url);
+    }
+
+    public function __call(string $name, array $arguments)
+    {
+        try {
+            return $this->service->$name(...$arguments);
+        } catch (MeetHourException $e) {
+            set_transient('meethour_error_message', 'Meet Hour: ' . $e->getMessage(), 30);
+
+            return (object) ['success' => false, 'message' => $e->getMessage()];
+        }
+    }
+}
+
+/**
+ * The 1.x API service, wrapped so that a network failure shows an admin notice instead of a fatal error.
+ */
+function mhvconf_meethour_legacy_api(): MHVConf_Legacy_Api
+{
+    return new MHVConf_Legacy_Api(mhvconf_meethour_base_url());
+}
+
+/**
  * Stops an admin AJAX request that comes without the capability or a valid nonce.
  */
 function mhvconf_meethour_check_ajax(string $nonce_action)

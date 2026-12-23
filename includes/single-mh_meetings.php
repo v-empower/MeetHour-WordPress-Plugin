@@ -3,14 +3,13 @@
 if (!defined('ABSPATH')) exit; // Exit if accessed directly
 
 
-use MeetHourApp\Services\MHApiService;
 use MeetHourApp\Types\GenerateJwt;
 
 require_once MEETHOUR_PLUGIN_FILE . 'includes/bootstrap.php';
 
 $user = wp_get_current_user(); // get_user() only exists in recent WordPress versions
 $post_id = get_the_ID();
-$meetHourApiService = new MHApiService(mhvconf_meethour_base_url());
+$meetHourApiService = mhvconf_meethour_legacy_api();
 $token = mhvconf_meethour_access_token();
 $meeting_id = get_post_meta($post_id, 'meeting_id', true);
 

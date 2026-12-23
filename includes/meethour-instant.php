@@ -5,14 +5,13 @@ if (! defined('ABSPATH')) exit; // Exit if accessed directly
 require_once MEETHOUR_PLUGIN_FILE . 'includes/bootstrap.php';
 
 
-use MeetHourApp\Services\MHApiService;
 use MeetHourApp\Types\ScheduleMeeting;
 
 // Function to Call SDK Request for Instant Page Creation
 function mhvconf_meethour_Instant_page()
 {
     // Get access token
-    $meetHourApiService = new MHApiService(mhvconf_meethour_base_url());
+    $meetHourApiService = mhvconf_meethour_legacy_api();
 
     $access_token = mhvconf_meethour_access_token();
 

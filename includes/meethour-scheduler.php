@@ -4,7 +4,6 @@ if (! defined('ABSPATH')) exit; // Exit if accessed directly
 
 require_once MEETHOUR_PLUGIN_FILE . 'includes/bootstrap.php';
 
-use MeetHourApp\Services\MHApiService;
 use MeetHourApp\Types\ScheduleMeeting;
 use MeetHourApp\Types\EditMeeting;
 use MeetHourApp\Types\ViewMeeting;
@@ -16,7 +15,7 @@ use Spatie\IcalendarGenerator\Properties\TextProperty;
 function mhvconf_fetch_timeZone()
 {
     $access_token = mhvconf_meethour_access_token();
-    $meetHourApiService = new MHApiService(mhvconf_meethour_base_url());
+    $meetHourApiService = mhvconf_meethour_legacy_api();
     $response = $meetHourApiService->timezone($access_token);
     if ($response->success == false) {
         set_transient('meethour_error_message', $response->message, 30); // store the error message for 30 seconds
@@ -58,7 +57,7 @@ function meethour_render_meeting_details_meta_box($post)
 
     if (empty(get_post_meta($post_id, 'attendes', true)) && !empty($meeting_id)) {
         $access_token = mhvconf_meethour_access_token();
-        $meetHourApiService = new MHApiService(mhvconf_meethour_base_url());
+        $meetHourApiService = mhvconf_meethour_legacy_api();
         $body = new ViewMeeting($meeting_id);
         $response = $meetHourApiService->viewMeeting($access_token, $body);
         if ($response->success == false) {
@@ -294,7 +293,7 @@ add_action('save_post_mhvconf_meetings', 'meethour_save_meeting_details');
 function meethour_save_meeting_details($post_id)
 {
     remove_action('save_post_mhvconf_meetings', 'meethour_save_meeting_details');
-    $meetHourApiService = new MHApiService(mhvconf_meethour_base_url());
+    $meetHourApiService = mhvconf_meethour_legacy_api();
 
     $post_meeting_id = get_post_meta($post_id, 'meeting_id', true);
 

@@ -4,7 +4,6 @@ if (! defined('ABSPATH')) exit; // Exit if accessed directly
 require_once MEETHOUR_PLUGIN_FILE . 'includes/bootstrap.php';
 
 
-use MeetHourApp\Services\MHApiService;
 use MeetHourApp\Types\UpcomingMeetings;
 use MeetHourApp\Types\ArchiveMeeting;
 use MeetHourApp\Types\DeleteMeeting;
@@ -162,7 +161,7 @@ function meethour_fetch_upcoming_meetings()
     if (wp_doing_ajax()) {
         mhvconf_meethour_check_ajax('upcomming_meetings_nonce');
     }
-    $meetHourApiService = new MHApiService(mhvconf_meethour_base_url());
+    $meetHourApiService = mhvconf_meethour_legacy_api();
     $access_token = mhvconf_meethour_access_token();
 
     $current_page = get_option('mhvconf_meetings_current_page', 1);
@@ -257,12 +256,16 @@ function mhvconf_Archive_Meethour_Post($post_id)
     parse_str($query, $params);
     $meeting_archive = $params['meeting_trash'];
     if ($meeting_archive == 'yes') {
-        $meetHourApiService = new MHApiService(mhvconf_meethour_base_url());
+        $meetHourApiService = mhvconf_meethour_legacy_api();
         $post = get_post($post_id);
         $post_type = $post->post_type;
         $token = mhvconf_meethour_access_token();
         if ($post_type == 'mhvconf_meetings') {
             $meeting_id = get_post_meta($post_id, 'meeting_id', true);
+            if (empty($meeting_id)) {
+                set_transient('meethour_error_message', 'Meet Hour: this meeting has no Meet Hour meeting ID, so it cannot be archived there.', 30);
+                return;
+            }
             $body = new ArchiveMeeting($meeting_id);
             $response = $meetHourApiService->archiveMeeting($token, $body);
             if ($response->success == false) {
@@ -286,7 +289,7 @@ function mhvconf_erase_meet_post($post_id)
     $meeting_delete = $params['meeting_delete'];
     $recording_delete = $params['recording_delete'];
 
-    $meetHourApiService = new MHApiService(mhvconf_meethour_base_url());
+    $meetHourApiService = mhvconf_meethour_legacy_api();
     $post = get_post($post_id);
     $post_type = $post->post_type;
     $token = mhvconf_meethour_access_token();

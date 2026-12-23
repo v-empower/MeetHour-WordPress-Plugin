@@ -4,7 +4,6 @@ if (! defined('ABSPATH')) exit; // Exit if accessed directly
 
 require_once MEETHOUR_PLUGIN_FILE . 'includes/bootstrap.php';
 
-use MeetHourApp\Services\MHApiService;
 use MeetHourApp\Types\GetSingleRecording;
 use MeetHourApp\Types\RecordingsList;
 
@@ -180,7 +179,7 @@ function meethour_fetch_recordings()
     if (wp_doing_ajax()) {
         mhvconf_meethour_check_ajax('recording_nonce');
     }
-    $meetHourApiService = new MHApiService(mhvconf_meethour_base_url());
+    $meetHourApiService = mhvconf_meethour_legacy_api();
     $access_token = mhvconf_meethour_access_token();
 
     $current_page = get_option('mhvconf_recordings_current_page', 1);

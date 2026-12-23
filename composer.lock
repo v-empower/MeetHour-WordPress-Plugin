@@ -495,12 +495,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/v-empower/MeetHour-PHP-SDK.git",
-                "reference": "14bd8044ac6d5c7da1456e62adbc4e14fe9d5d8f"
+                "reference": "1b1df81177ef9474790d011112884fc4b44e91c7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/v-empower/MeetHour-PHP-SDK/zipball/14bd8044ac6d5c7da1456e62adbc4e14fe9d5d8f",
-                "reference": "14bd8044ac6d5c7da1456e62adbc4e14fe9d5d8f",
+                "url": "https://api.github.com/repos/v-empower/MeetHour-PHP-SDK/zipball/1b1df81177ef9474790d011112884fc4b44e91c7",
+                "reference": "1b1df81177ef9474790d011112884fc4b44e91c7",
                 "shasum": ""
             },
             "require": {
@@ -560,7 +560,7 @@
                 "source": "https://github.com/v-empower/MeetHour-PHP-SDK/tree/feat/v1.2-full-coverage",
                 "issues": "https://github.com/v-empower/MeetHour-PHP-SDK/issues"
             },
-            "time": "2026-12-22T19:59:11+00:00"
+            "time": "2026-12-23T07:31:23+00:00"
         },
         {
             "name": "nesbot/carbon",
