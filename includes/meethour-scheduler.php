@@ -2,10 +2,8 @@
 if (! defined('ABSPATH')) exit; // Exit if accessed directly
 
 
-require(MEETHOUR_PLUGIN_FILE  . 'vendor/autoload.php');
-require(MEETHOUR_PLUGIN_FILE  . 'vendor/meethour/php-sdk/src/autoload.php');
+require_once MEETHOUR_PLUGIN_FILE . 'includes/bootstrap.php';
 
-use MeetHourApp\Services\MHApiService;
 use MeetHourApp\Types\ScheduleMeeting;
 use MeetHourApp\Types\EditMeeting;
 use MeetHourApp\Types\ViewMeeting;
@@ -16,8 +14,8 @@ use Spatie\IcalendarGenerator\Properties\TextProperty;
 
 function mhvconf_fetch_timeZone()
 {
-    $access_token = get_option('meethour_access_token', '');
-    $meetHourApiService = new MHApiService();
+    $access_token = mhvconf_meethour_access_token();
+    $meetHourApiService = mhvconf_meethour_legacy_api();
     $response = $meetHourApiService->timezone($access_token);
     if ($response->success == false) {
         set_transient('meethour_error_message', $response->message, 30); // store the error message for 30 seconds
@@ -58,8 +56,8 @@ function meethour_render_meeting_details_meta_box($post)
     $meeting_id = get_post_meta($post_id, 'meeting_id', true);
 
     if (empty(get_post_meta($post_id, 'attendes', true)) && !empty($meeting_id)) {
-        $access_token = get_option('meethour_access_token', '');
-        $meetHourApiService = new MHApiService();
+        $access_token = mhvconf_meethour_access_token();
+        $meetHourApiService = mhvconf_meethour_legacy_api();
         $body = new ViewMeeting($meeting_id);
         $response = $meetHourApiService->viewMeeting($access_token, $body);
         if ($response->success == false) {
@@ -177,6 +175,32 @@ function meethour_render_meeting_details_meta_box($post)
             <th>Pick Moderator</th>
             <td id="Moderator"></td>
         </tr>
+        <?php
+        $mh_recurring_type = get_post_meta($post_id, 'recurring_type', true);
+        $mh_repeat_interval = get_post_meta($post_id, 'repeat_interval', true) ?: 1;
+        $mh_week_days = (array) (get_post_meta($post_id, 'weekly_week_days', true) ?: array());
+        $mh_recurring_end = get_post_meta($post_id, 'recurring_end_date', true);
+        ?>
+        <tr>
+            <th><label for="recurring_type">Repeat</label></th>
+            <td>
+                <select id="recurring_type" name="recurring_type">
+                    <option value="" <?php selected($mh_recurring_type, ''); ?>>Does not repeat</option>
+                    <option value="daily" <?php selected($mh_recurring_type, 'daily'); ?>>Daily</option>
+                    <option value="weekly" <?php selected($mh_recurring_type, 'weekly'); ?>>Weekly</option>
+                </select>
+                <span class="mh-recurring-fields">
+                    every <input type="number" name="repeat_interval" min="1" max="15" value="<?php echo esc_attr($mh_repeat_interval); ?>" style="width:4em"> day(s)/week(s),
+                    until <input type="date" name="recurring_end_date" value="<?php echo esc_attr($mh_recurring_end); ?>">
+                </span>
+                <p class="mh-weekly-fields">
+                    <?php foreach (array(1 => 'Sun', 2 => 'Mon', 3 => 'Tue', 4 => 'Wed', 5 => 'Thu', 6 => 'Fri', 7 => 'Sat') as $mh_day => $mh_label) { ?>
+                        <label><input type="checkbox" name="weekly_week_days[]" value="<?php echo esc_attr($mh_day); ?>" <?php checked(in_array((string) $mh_day, array_map('strval', $mh_week_days), true)); ?>> <?php echo esc_html($mh_label); ?></label>
+                    <?php } ?>
+                </p>
+                <p class="description">Recurring meetings end within three months. Meet Hour sends attendees one invitation for the series.</p>
+            </td>
+        </tr>
         <tr>
             <th><label>Instructions</label></th>
             <td>
@@ -202,9 +226,22 @@ function meethour_render_meeting_details_meta_box($post)
                 <br />
                 <input type="checkbox" name="options[]" value="WHITE_BOARD" id="vertical-checkbox-WhiteBoard" checked="">
                 <label for="vertical-checkbox-WhiteBoard">WhiteBoard</label>
+                <br />
+                <input type="checkbox" name="options[]" value="PRESENTATION_MODE" id="vertical-checkbox-presentation-mode" checked="">
+                <label for="vertical-checkbox-presentation-mode">Presentation mode</label>
+                <br />
+                <input type="checkbox" name="options[]" value="SHARE_AUDIO" id="vertical-checkbox-share-audio" checked="">
+                <label for="vertical-checkbox-share-audio">Share audio</label>
+                <br />
+                <input type="checkbox" name="options[]" value="SHARE_VIDEO" id="vertical-checkbox-share-video" checked="">
+                <label for="vertical-checkbox-share-video">Share video</label>
             </td>
         </tr>
-        <p id="api-options" style="display: none;"><?php echo esc_html(get_post_meta($post_id, 'options', true)) ?></p>
+        <?php
+        // Saved options: a JSON object of settings from a synced meeting (KEY => 1/0), or the list of checked keys after saving here.
+        $mh_saved_options = get_post_meta($post_id, 'options', true);
+        ?>
+        <p id="api-options" style="display: none;"><?php echo esc_html(is_array($mh_saved_options) ? wp_json_encode(array_values($mh_saved_options)) : (string) $mh_saved_options) ?></p>
         <tr>
             <th><label for="recurring_meetings">Moderator Options</label></th>
             <td>
@@ -256,7 +293,7 @@ add_action('save_post_mhvconf_meetings', 'meethour_save_meeting_details');
 function meethour_save_meeting_details($post_id)
 {
     remove_action('save_post_mhvconf_meetings', 'meethour_save_meeting_details');
-    $meetHourApiService = new MHApiService();
+    $meetHourApiService = mhvconf_meethour_legacy_api();
 
     $post_meeting_id = get_post_meta($post_id, 'meeting_id', true);
 
@@ -265,7 +302,7 @@ function meethour_save_meeting_details($post_id)
         'post_name' => $post_meeting_id
     ));
 
-    $access_token = get_option('meethour_access_token', '');
+    $access_token = mhvconf_meethour_access_token();
     if (isset($_POST['meethour_meeting_details_nonce'])) {
         $nonce = sanitize_text_field(wp_unslash($_POST['meethour_meeting_details_nonce']));
         if (! wp_verify_nonce($nonce, 'meethour_save_meeting_details')) {
@@ -327,6 +364,34 @@ function meethour_save_meeting_details($post_id)
 
 
         update_post_meta($post_id, 'hosts', json_encode($mainHostUsers));
+
+        // Repeat (daily / weekly), sent to Meet Hour as a recurring meeting.
+        $recurring_type = isset($_POST['recurring_type']) ? sanitize_key(wp_unslash($_POST['recurring_type'])) : '';
+        $recurring_type = in_array($recurring_type, array('daily', 'weekly'), true) ? $recurring_type : '';
+        $repeat_interval = isset($_POST['repeat_interval']) ? min(15, max(1, absint($_POST['repeat_interval']))) : 1;
+        $week_days = isset($_POST['weekly_week_days']) && is_array($_POST['weekly_week_days'])
+            ? array_values(array_filter(array_map('absint', wp_unslash($_POST['weekly_week_days'])), function ($d) { return $d >= 1 && $d <= 7; }))
+            : array();
+        $recurring_end = isset($_POST['recurring_end_date']) ? sanitize_text_field(wp_unslash($_POST['recurring_end_date'])) : '';
+        update_post_meta($post_id, 'recurring_type', $recurring_type);
+        update_post_meta($post_id, 'repeat_interval', $repeat_interval);
+        update_post_meta($post_id, 'weekly_week_days', $week_days);
+        update_post_meta($post_id, 'recurring_end_date', $recurring_end);
+        $recurrence = array();
+        if ($recurring_type !== '') {
+            $recurrence = array(
+                'is_recurring' => 1,
+                'recurring_type' => $recurring_type,
+                'repeat_interval' => $repeat_interval,
+                'endBy' => $recurring_end !== '' ? 'END_DATETIME' : 'NO_END',
+            );
+            if ($recurring_end !== '') {
+                $recurrence['end_date_time'] = $recurring_end;
+            }
+            if ($recurring_type === 'weekly') {
+                $recurrence['weeklyWeekDays'] = $week_days;
+            }
+        }
         $meetingName = get_the_title($post_id);
         $meeting_agenda = sanitize_text_field(wp_unslash($_POST['meeting_description']) ?? '');
         $passcode = sanitize_text_field(wp_unslash($_POST['meeting_passcode']) ?? '');
@@ -340,6 +405,12 @@ function meethour_save_meeting_details($post_id)
         $duration_hr = absint($_POST['duration_hr'] ?? 1);
         $duration_min = absint($_POST['duration_min'] ?? 30);
         $options = map_deep(wp_unslash($_POST['options']), 'sanitize_text_field');
+        // Presentation mode, Share audio, Share video: sent as 1/0 so unchecking one also turns it off when editing
+        // (on edit, a key missing from options[] leaves the saved value as it is).
+        $share_options = array();
+        foreach (array('PRESENTATION_MODE' => 'presentation_mode', 'SHARE_AUDIO' => 'share_audio', 'SHARE_VIDEO' => 'share_video') as $mh_option => $mh_field) {
+            $share_options[$mh_field] = in_array($mh_option, (array) $options, true) ? 1 : 0;
+        }
         $instructions = sanitize_text_field(wp_unslash($_POST['comment']));
 
         if ($post_meeting_id == NULL) {
@@ -355,6 +426,12 @@ function meethour_save_meeting_details($post_id)
             $scheduleBody->duration_hr = $duration_hr;
             $scheduleBody->duration_min = $duration_min;
             $scheduleBody->instructions = $instructions;
+            foreach ($recurrence as $key => $value) {
+                $scheduleBody->$key = $value;
+            }
+            foreach ($share_options as $key => $value) {
+                $scheduleBody->$key = $value;
+            }
             $scheduleresponse = $meetHourApiService->scheduleMeeting(
                 $access_token,
                 $scheduleBody
@@ -525,6 +602,12 @@ function meethour_save_meeting_details($post_id)
             $updateBody->duration_hr = $duration_hr;
             $updateBody->duration_min = $duration_min;
             $updateBody->instructions = $instructions;
+            foreach ($recurrence as $key => $value) {
+                $updateBody->$key = $value;
+            }
+            foreach ($share_options as $key => $value) {
+                $updateBody->$key = $value;
+            }
             $editresponse = $meetHourApiService->editMeeting(
                 $access_token,
                 $updateBody
@@ -896,6 +979,9 @@ function mhvconf_post_redirection($location)
 add_action('wp_ajax_mhvconf_set_permalink_option', 'mhvconf_set_permalink_option');
 function mhvconf_set_permalink_option()
 {
+    if (! current_user_can('manage_options')) {
+        wp_send_json_error('Not allowed.', 403);
+    }
     update_option('meethour_permalink', true);
     wp_send_json_success();
 }

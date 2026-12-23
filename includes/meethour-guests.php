@@ -2,10 +2,8 @@
 
 if (! defined('ABSPATH')) exit; // Exit if accessed directly
 
-require(MEETHOUR_PLUGIN_FILE  . 'vendor/autoload.php');
-require(MEETHOUR_PLUGIN_FILE  . 'vendor/meethour/php-sdk/src/autoload.php');
+require_once MEETHOUR_PLUGIN_FILE . 'includes/bootstrap.php';
 
-use MeetHourApp\Services\MHApiService;
 use MeetHourApp\Types\ContactsList;
 use MeetHourApp\Types\DeleteContact;
 use MeetHourApp\Types\AddContact;
@@ -37,9 +35,9 @@ function mhvconf_get_wordpress_users()
 // Fetches all users from the MeetHour platform.
 function mhvconf_meethour_fetch_users()
 {
-    check_ajax_referer('meethour_fetch_contacts', 'nonce');
-    $meetHourApiService = new MHApiService();
-    $access_token = get_option('meethour_access_token', '');
+    mhvconf_meethour_check_ajax('meethour_fetch_contacts');
+    $meetHourApiService = mhvconf_meethour_legacy_api();
+    $access_token = mhvconf_meethour_access_token();
     // calling contactlist sdk
     $body = new ContactsList();
     $response = $meetHourApiService->ContactsList($access_token, $body);
@@ -90,7 +88,7 @@ function mhvconf_meethour_fetch_users()
 }
 
 // checks if access token is generated or not if not generated then i wont show the fetch contact button
-$access_token = get_option('meethour_access_token', '');
+$access_token = mhvconf_meethour_access_token();
 if (!empty($access_token)) {
     add_action('admin_head', 'mhvconf_generate_contacts_button');
 }
@@ -170,7 +168,7 @@ jQuery(document).ready(function ($) {
 add_action('wp_ajax_meethour_fetch_contacts', 'mhvconf_meethour_fetch_users');
 
 // checks if access token is generated or not if not generated then wont show delete option for meethour users role
-$access_token = get_option('meethour_access_token', '');
+$access_token = mhvconf_meethour_access_token();
 if (!empty($access_token)) {
     add_action('delete_user_form', 'mhvconf_meethour_delete_user_form', 10, 2);
 }
@@ -225,8 +223,8 @@ function mhvconf_erase_meethour_user($user_id)
     $delete_meethour = isset($_POST['delete_meethour']) ? sanitize_text_field(wp_unslash($_POST['delete_meethour'])) : '';
     // checks the post request if delete_meethour is yes then it will execute the function
     if ($delete_meethour === 'yes') {
-        $meetHourApiService = new MHApiService();
-        $access_token = get_option('meethour_access_token', '');
+        $meetHourApiService = mhvconf_meethour_legacy_api();
+        $access_token = mhvconf_meethour_access_token();
         $meethour_user_id = get_user_meta($user_id, 'meethour_user_id', true);
         if (!empty($meethour_user_id)) {
             $body = new DeleteContact($meethour_user_id);
@@ -244,9 +242,9 @@ add_action('user_register', 'mhvconf_register_user_in_app', 10, 2);
 function mhvconf_register_user_in_app($user_id, $userdata)
 {
     settings_errors('meethour_messages');
-    $meetHourApiService = new MHApiService();
+    $meetHourApiService = mhvconf_meethour_legacy_api();
     $user = get_userdata($user_id);
-    $token = get_option('meethour_access_token', '');
+    $token = mhvconf_meethour_access_token();
     $email = $userdata['user_email'];
     $first_name = $userdata['first_name'];
     $last_name = $userdata['last_name'];
@@ -271,7 +269,7 @@ add_action('profile_update', 'mhvconf_my_profile_update', 10, 2);
 
 function mhvconf_my_profile_update($user_id, $old_user_data)
 {
-    $meetHourApiService = new MHApiService();
+    $meetHourApiService = mhvconf_meethour_legacy_api();
     $meethour_id = get_user_meta($user_id, 'meethour_user_id', true);
     $access_token = get_option("meethour_access_token", "");
     $user_data = get_userdata($user_id);

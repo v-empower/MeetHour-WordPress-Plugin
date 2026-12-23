@@ -2,8 +2,7 @@
 
 if (!defined('ABSPATH')) exit; // Exit if accessed directly
 
-require(MEETHOUR_PLUGIN_FILE  . 'vendor/autoload.php');
-require(MEETHOUR_PLUGIN_FILE  . 'vendor/meethour/php-sdk/src/autoload.php');
+require_once MEETHOUR_PLUGIN_FILE . 'includes/bootstrap.php';
 
 
 $video_url = get_post_meta(get_the_ID(), 'recording_path', true);

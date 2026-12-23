@@ -1,12 +1,21 @@
 {
     "require": {
-        "meethour/php-sdk": "^1.0",
-        "meethour/meethour-ical-generator": "dev-master"
+        "meethour/php-sdk": "dev-feat/v1.2-full-coverage as 1.2.0",
+        "meethour/meethour-ical-generator": "dev-feat/carbon-3 as dev-master"
     },
     "repositories": [
         {
+            "url": "https://github.com/v-empower/MeetHour-PHP-SDK.git",
+            "type": "vcs"
+        },
+        {
             "url": "https://github.com/v-empower/meethour-ical-generator.git",
-            "type": "git"
+            "type": "vcs"
         }
-    ]
+    ],
+    "config": {
+        "platform": {
+            "php": "8.1"
+        }
+    }
 }

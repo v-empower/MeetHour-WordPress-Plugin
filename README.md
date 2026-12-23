@@ -16,7 +16,7 @@ Getting Started
 
 ### 1\. Activate the Plugin
 
-After activating the plugin, head over to the [Meethour Developer Portal](https://portal.meethour.io/customer/developers). You'll need a developer account to access this page.
+After activating the plugin, head over to the [Meethour Developer Portal](https://portal.meethour.io/customer/developers). You'll need a developer account to access this page. The free trial is 2 days without a card, or 5 days if you add a card.
 
 *   **Find Your Credentials in Meet Hour**: In the **Developer** section, locate your **Client ID**, **Client Secret**, and **API Key**.
     
@@ -108,6 +108,8 @@ For more detailed setups, use the **Schedule Meeting** option.
     *   Fill in the meeting details—date, time, agenda, and any other preferences.
         
     *   You'll have more customization options here compared to an Quick meeting.
+        
+    *   Under **General Options**, **Presentation mode**, **Share audio** and **Share video** turn those features on or off for the meeting, as on the Meet Hour portal's schedule form.
         
      ![image](/assets/meethour_schedule_meeting_screenshot.png)
     
