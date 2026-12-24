@@ -247,9 +247,85 @@ function meethour_render_meeting_details_meta_box($post)
                     checked data-invite-status="<?php echo esc_html($calendar_invite_status); ?>" />
             </td>
         </tr>
+        <?php if (mhvconf_sdk_supports_video_quality()) {
+            $video_quality = mhvconf_meeting_video_quality($post_id);
+        ?>
+            <tr>
+                <th><label for="meethour_video_quality"><?php esc_html_e('Video quality', 'meet-hour-video-conference'); ?></label></th>
+                <td>
+                    <select id="meethour_video_quality" name="meethour_video_quality">
+                        <?php foreach (mhvconf_video_quality_choices() as $value => $label) { ?>
+                            <option value="<?php echo esc_attr($value); ?>" <?php selected($video_quality, $value); ?>><?php echo esc_html($label); ?></option>
+                        <?php } ?>
+                    </select>
+                    <p class="description"><?php esc_html_e('Full HD and Ultra HD need a Meet Hour plan that includes them (Developer, Webinar, Enterprise or Enterprise Self Host). Participants can still choose a lower quality.', 'meet-hour-video-conference'); ?></p>
+                </td>
+            </tr>
+        <?php } ?>
     </table>
 
     <?php
+}
+
+/**
+ * Video quality choices for a meeting. The keys are the form values: "account" uses the
+ * account's Config Settings on Meet Hour (sent to the API as an empty video_quality).
+ */
+function mhvconf_video_quality_choices()
+{
+    return array(
+        'account' => __('Account setting', 'meet-hour-video-conference'),
+        'auto'    => __('Automatic', 'meet-hour-video-conference'),
+        '1080'    => __('Full HD (1080p)', 'meet-hour-video-conference'),
+        '2160'    => __('Ultra HD (2160p)', 'meet-hour-video-conference'),
+    );
+}
+
+/**
+ * Whether the installed Meet Hour PHP SDK can send video_quality (added in MeetHour-PHP-SDK PR #8).
+ */
+function mhvconf_sdk_supports_video_quality()
+{
+    return property_exists(ScheduleMeeting::class, 'video_quality') && property_exists(EditMeeting::class, 'video_quality');
+}
+
+/**
+ * The meeting's video quality as a form value: the value saved by this plugin, else the
+ * VIDEO_QUALITY setting of a meeting synced from Meet Hour, else "account".
+ */
+function mhvconf_meeting_video_quality($post_id)
+{
+    $choices = mhvconf_video_quality_choices();
+    $saved = get_post_meta($post_id, 'video_quality', true);
+    if ($saved !== '' && isset($choices[$saved])) {
+        return $saved;
+    }
+    $settings = get_post_meta($post_id, 'options', true);
+    if (is_string($settings)) {
+        $settings = json_decode($settings, true);
+    }
+    if (is_array($settings) && isset($settings['VIDEO_QUALITY'])) {
+        $synced = (string) $settings['VIDEO_QUALITY'];
+        if (isset($choices[$synced])) {
+            return $synced;
+        }
+    }
+    return 'account';
+}
+
+/**
+ * A plain-words message for the API errors about video quality, or null for other errors.
+ */
+function mhvconf_video_quality_error_message($response)
+{
+    $code = isset($response->code) ? (int) $response->code : 0;
+    if ($code === 1151) {
+        return __('The meeting was not saved: Full HD and Ultra HD video are not included in your Meet Hour plan. Choose "Account setting" or "Automatic" for Video quality, or upgrade to the Developer, Webinar, Enterprise or Enterprise Self Host plan.', 'meet-hour-video-conference');
+    }
+    if ($code === 1152) {
+        return __('The meeting was not saved: the selected video quality is not valid. Choose Account setting, Automatic, Full HD or Ultra HD.', 'meet-hour-video-conference');
+    }
+    return null;
 }
 
 add_action('save_post_mhvconf_meetings', 'meethour_save_meeting_details');
@@ -342,6 +418,17 @@ function meethour_save_meeting_details($post_id)
         $options = map_deep(wp_unslash($_POST['options']), 'sanitize_text_field');
         $instructions = sanitize_text_field(wp_unslash($_POST['comment']));
 
+        // Video quality: null when the form has no such field (older PHP SDK), so nothing is sent.
+        $video_quality = null;
+        if (isset($_POST['meethour_video_quality']) && mhvconf_sdk_supports_video_quality()) {
+            $video_quality = sanitize_text_field(wp_unslash($_POST['meethour_video_quality']));
+            if (!array_key_exists($video_quality, mhvconf_video_quality_choices())) {
+                $video_quality = 'account';
+            }
+        }
+        // "account" is sent as an empty video_quality: the account's Config Settings apply.
+        $video_quality_api = ($video_quality === 'account') ? '' : $video_quality;
+
         if ($post_meeting_id == NULL) {
             $uid = uniqid();
             update_post_meta($post_id, 'uid', $uid);
@@ -355,6 +442,9 @@ function meethour_save_meeting_details($post_id)
             $scheduleBody->duration_hr = $duration_hr;
             $scheduleBody->duration_min = $duration_min;
             $scheduleBody->instructions = $instructions;
+            if ($video_quality !== null) {
+                $scheduleBody->video_quality = $video_quality_api;
+            }
             $scheduleresponse = $meetHourApiService->scheduleMeeting(
                 $access_token,
                 $scheduleBody
@@ -363,10 +453,14 @@ function meethour_save_meeting_details($post_id)
             $attendees = $scheduleresponse->data->meeting_attendees;
 
             if ($scheduleresponse->success == false) {
-                set_transient('meethour_error_message', $scheduleresponse->message, 30); // store the error message for 30 seconds
+                $video_quality_error = mhvconf_video_quality_error_message($scheduleresponse);
+                set_transient('meethour_error_message', $video_quality_error ? $video_quality_error : $scheduleresponse->message, 30); // store the error message for 30 seconds
                 return;
             } else {
                 update_post_meta($post_id, 'meeting_id', $meeting_id);
+                if ($video_quality !== null) {
+                    update_post_meta($post_id, 'video_quality', $video_quality);
+                }
                 update_post_meta($post_id, 'join_url', $scheduleresponse->data->joinURL);
                 update_post_meta($post_id, 'attendes', json_encode($scheduleresponse->data->meeting_attendees));
                 foreach ($attendees as $attendee) {
@@ -525,19 +619,30 @@ function meethour_save_meeting_details($post_id)
             $updateBody->duration_hr = $duration_hr;
             $updateBody->duration_min = $duration_min;
             $updateBody->instructions = $instructions;
+            if ($video_quality !== null) {
+                $updateBody->video_quality = $video_quality_api;
+            }
             $editresponse = $meetHourApiService->editMeeting(
                 $access_token,
                 $updateBody
             );
 
-            $joinURL = $editresponse->data->joinURL;
-            $meetingID = $editresponse->data->meeting_id;
-            update_post_meta($post_id, 'meeting_id', $meetingID);
-            update_post_meta($post_id, 'join_url', $joinURL);
-            update_post_meta($post_id, 'attendes', json_encode($editresponse->data->meeting_attendees));
-            $attendees = $editresponse->data->meeting_attendees;
+            // A failed edit has no data: keep the saved meeting ID, join URL and attendees.
+            if ($editresponse->success != false) {
+                $joinURL = $editresponse->data->joinURL;
+                $meetingID = $editresponse->data->meeting_id;
+                update_post_meta($post_id, 'meeting_id', $meetingID);
+                update_post_meta($post_id, 'join_url', $joinURL);
+                update_post_meta($post_id, 'attendes', json_encode($editresponse->data->meeting_attendees));
+                $attendees = $editresponse->data->meeting_attendees;
+                if ($video_quality !== null) {
+                    update_post_meta($post_id, 'video_quality', $video_quality);
+                }
+            }
             if ($editresponse->code == 1039) {
                 set_transient('meethour_error_message', 'You dont have access to edit this meeting, as owner is someone else', 30); // store the error message for 30 seconds
+            } elseif (mhvconf_video_quality_error_message($editresponse)) {
+                set_transient('meethour_error_message', mhvconf_video_quality_error_message($editresponse), 30); // store the error message for 30 seconds
             } elseif ($editresponse->success == false) {
                 set_transient('meethour_error_message', $editresponse->message, 30); // store the error message for 30 seconds
             } else {
