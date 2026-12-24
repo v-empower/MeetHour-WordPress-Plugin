@@ -173,6 +173,15 @@ Navigate to the **Quick Meeting** section in your WordPress dashboard. Provide a
 
 Go to the **Schedule Meeting** option in your WordPress dashboard. Fill in the meeting details such as date, time, agenda, and preferences. Once completed, click **Publish** to create the meeting. You'll receive a **Permalink** to the meeting post for easy access.
 
+= How do I set the video quality of a meeting? =
+
+When you schedule or edit a meeting, choose **Video quality**:
+* **Account setting** uses the video quality chosen in your Meet Hour account's Config Settings.
+* **Automatic** lets Meet Hour pick the quality.
+* **Full HD (1080p)** or **Ultra HD (2160p)** starts the meeting at that quality. Participants can still choose a lower one.
+
+Full HD and Ultra HD need a Meet Hour plan that includes them (Developer, Webinar, Enterprise or Enterprise Self Host). If your plan does not include them, the meeting is not saved and the plugin shows a message. Choose Account setting or Automatic instead, or upgrade your plan.
+
 = How do I fetch meetings from Meet Hour into WordPress? =
 
 In the **Meetings** section, click on **Fetch Meet Hour Meetings**. Each click imports 20 meetings from the Meet Hour portal. If you have more meetings to import, click the button multiple times until all desired meetings are fetched.
