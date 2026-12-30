@@ -235,19 +235,19 @@ To read the changelog for the latest Meet Hour release, please navigate to the <
 
 11- Recordings Page: This screenshot showcases the Recordings Page within the WordPress dashboard, where all meeting recordings are listed. It allows users to view, manage, and interact with their meeting recordings directly from the admin interface.
 
-12- Recordings Screenshot: This screenshot focuses on an individual recording’s view, displaying details such as playback options and management tools. It’s designed to provide users with clear insights and controls over specific recorded sessions.
+12- Recordings Screenshot: This screenshot is a close-up of the recordings list: each recording's name, date, size and duration, its Copy Shortcode button, the View Recording link that plays it on your site, the time left before its link expires, and the Trash and View actions.
 
 13- Schedule Meeting Page: This screenshot depicts the scheduling interface where users can input details like date, time, and agenda to plan a future meeting. Its organized layout guides the user step-by-step through the scheduling process.
 
-14- Schedule Meeting Screenshot: This screenshot provides a visual summary of a scheduled meeting, including key details like the date, time, and meeting ID. It acts as a confirmation screen that shows the meeting has been successfully created in the system.
+14- Schedule Meeting Screenshot: This screenshot shows the Meeting Details box of a new meeting: passcode, description, date, time, duration, timezone, attendees and moderators, instructions, general and moderator options, sound controls and the calendar invite option.
 
 15- Settings Screenshot: This screenshot captures the plugin’s settings screen where crucial configuration details—such as API keys, Client IDs, and other integration options—can be entered. Its straightforward design helps users easily adjust the plugin to their needs.
 
 16- Shortcode Adding: This screenshot demonstrates the process of adding a meeting or recording shortcode to a post or page. It serves as a visual guide for users who wish to embed conferencing elements into their content seamlessly.
 
-17- Upcoming Meetings Screenshot: This screenshot displays a dashboard view of all upcoming meetings. Through a clean and organized layout, users can quickly see their scheduled sessions and manage them as needed screenshot-17.png
+17- Upcoming Meetings Screenshot: This screenshot displays a dashboard view of all upcoming meetings. Through a clean and organized layout, users can quickly see their scheduled sessions and manage them as needed.
 
-18- Users Page: This screenshot shows the interface where all Meet Hour users are listed in WordPress. It includes options to fetch, synchronize, and manage user roles, ensuring the integration between WordPress and the Meet Hour platform is consistent and secure screenshot-18.png
+18- Users Page: This screenshot shows the interface where all Meet Hour users are listed in WordPress. It includes options to fetch, synchronize, and manage user roles, ensuring the integration between WordPress and the Meet Hour platform is consistent and secure.
 
 
 == Upgrade Notice ==
