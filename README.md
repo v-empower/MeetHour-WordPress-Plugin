@@ -1,35 +1,46 @@
+# Meet Hour Video Conference for WordPress
+
+Schedule Meet Hour meetings from wp-admin, keep them as WordPress posts, embed meetings and recordings in any post or page
+with a shortcode, and sync your Meet Hour contacts with WordPress users. The plugin calls the Meet Hour API through the
+[Meet Hour PHP SDK](https://github.com/v-empower/MeetHour-PHP-SDK).
 
 Description
 -----------
 
 Discover the power of video conferencing with Meet Hour. Learn what video conferencing is, explore its diverse applications across industries, and find out why Meet Hour stands out as your preferred choice. Explore key features, reliability, and seamless integration options for your technology stacks. Join the future of remote collaboration with Meet Hour.
 
-Pre-Requistics:
----------------
+Requirements
+------------
 
-1. Must have Meet Hour Developer Plan
-2. Must be ready with [MeetHour-Video-Conference.zip](http://repo.meethour.io/landing/wordpress-plugin/meethour-video-conference.zip) or able to install from WordPress Plugin directory.
+1. A Meet Hour account on the Developer plan or higher ([sign up](https://meethour.io)).
+2. WordPress 5.0 or later.
+3. PHP 8.2 or later: the Composer packages pinned in `composer.lock` (Illuminate 11, Carbon) need it.
+4. The plugin: [meethour-video-conference.zip](http://repo.meethour.io/landing/wordpress-plugin/meethour-video-conference.zip), or install it from the WordPress plugin directory.
 
+To install from this repository instead, copy it to `wp-content/plugins/meethour` and run `composer install --no-dev` in that folder (`vendor/` is not committed).
 
 Getting Started
 ---------------
 
-### 1\. Activate the Plugin
+### 1\. Activate the Plugin and Generate an Access Token
 
-After activating the plugin, head over to the [Meethour Developer Portal](https://portal.meethour.io/customer/developers). You'll need a developer account to access this page.
+After activating the plugin, open the [Meet Hour Developer Portal](https://portal.meethour.io/customer/developers) (Developer plan or higher).
 
-*   **Find Your Credentials in Meet Hour**: In the **Developer** section, locate your **Client ID**, **Client Secret**, and **API Key**.
-    
-*   **Configure Plugin Settings**: Go back to your WordPress dashboard and navigate to the Meet Hour plugin settings page.
-    
-    *   Insert the **Client ID**, **Client Secret**, and **API Key**.
-        
-    *   Click on **Generate Access Token**.
-        
-    
-*   **Unlock Features**: Once you've generated the access token, all the plugin's features will be available to you.
-    
-![image](/assets/meethour_settings_screenshot.png)
+*   **Find your credentials**: in **Developers**, copy your **Client ID**, **Client Secret** and **API Key**.
+
+*   **Configure the plugin**: in wp-admin, open **Meet Hour** (the **Settings** tab) and fill in:
+
+    *   **Client ID**, **Client Secret** and **API Key**.
+
+    *   **Username (Email)** and **Password** of your Meet Hour account.
+
+    *   **Owners**: the WordPress user who owns the meetings. This user joins meetings as the organizer (moderator) and is the organizer on calendar invites.
+
+    *   Click **Generate Access Token**.
+
+*   **Unlock features**: once the access token is shown, the **Quick Meeting**, **Schedule Meeting**, **Meetings** and **Recordings** menus appear under **Meet Hour**. The **Documentation** tab next to **Settings** repeats this guide, and **Reset Plugin** removes the saved credentials, the access token and the **Meet Hour** role.
+
+![Settings: credentials and access token](/assets/meethour_settings_screenshot.png)
 
 
 * * *
@@ -39,32 +50,23 @@ User Management
 
 ### 2\. Sync and Manage Users
 
-Navigate to the **Users** section in WordPress. With the plugin activated, you'll notice new options like **Fetch Meethour Users**.
+With the plugin activated, the **Users** screen in WordPress has a **Fetch Meet Hour Contacts** button and a **Meethour ID** column.
 
-*   **Fetch Meethour Users**: Click this to import all your Meethour users into your WordPress database.
-    
-*   **Two-Way Synchronization**:
-    
-    *   Actions you perform on users with the **Meethour** role in WordPress can also affect those users in the Meethour portal.
-        
-    *   You'll have the option to decide whether changes in WordPress should reflect on the Meethour portal.
-        
-    ![image](/assets/meethour_users_page.png)    
-    
-*   **Creating Users**:
-    
-    *   When you create a new user in WordPress, assign them the **Meethour** role.
-        
-    *   This will automatically create a corresponding user in the Meethour portal.
-        
-    *   _Note_: Synchronization won't work if the user isn't assigned the **Meethour** role.
-        
-    
-*   **Deleting Users**:
-    
-    *   When deleting a user with the **Meethour** role, you'll be prompted to choose whether to remove them from the Meethour portal as well.
-        
-     ![image](/assets/meethour_delete_user_page.png)
+*   **Fetch Meet Hour Contacts**: imports your Meet Hour contacts as WordPress users with the **Meet Hour** role (existing users with the same email are linked instead).
+
+*   **Two-way synchronization**:
+
+    *   A new WordPress user is also added as a contact in Meet Hour, and gets a **Meethour ID**.
+
+    *   Profile changes (name, email) of a user with a **Meethour ID** are sent to Meet Hour.
+
+    ![Users with the Fetch Meet Hour Contacts button](/assets/meethour_users_page.png)
+
+*   **Deleting users**:
+
+    *   When you delete a user with the **Meet Hour** role, tick **I Agree to delete these users from the Meet Hour Portal as well** to remove the contact from Meet Hour too.
+
+     ![Delete Users with the Meet Hour option](/assets/meethour_delete_user_page.png)
 
 * * *
 
@@ -73,114 +75,65 @@ Meetings
 
 ### 3\. Quick Meeting
 
-Need a quick meeting without the fuss? The **Quick Meeting** feature is your go-to.
+**Meet Hour > Quick Meeting** creates a meeting that starts now.
 
-*   **Creating an Quick Meeting**:
-    
-    *   Provide a **Meeting Name** and **Passcode**.
-        
-    *   Click **Create**, and you're all set!
+*   Enter a **Meeting Name** and **Meeting Passcode**, then click **Create Quick Meeting**.
 
-     ![image](/assets/meethour_instant_meeting_screenshot.png)
-        
-    
-*   **Shortcode**:
-    
-    *   After creating the meeting, click **Copy Shortcode**.
-        
-    *   Paste this shortcode into any post or page to embed the meeting directly on your site.
-        
-    
-*   **Link**:
-    
-    *   Copy the meeting link to share with participants.
-        
-    *   Paste it into your browser to join the meeting instantly.
-        
-    
+     ![Quick Meeting form](/assets/meethour_instant_meeting_screenshot.png)
+
+*   The meeting link is shown at the top. **Copy Meeting Link** copies it, and **Copy Shortcode** copies a shortcode that embeds the meeting in any post or page.
+
+     ![Quick Meeting created](/assets/meethour_quick_meeting_page.png)
+
 
 ### 4\. Schedule Meeting
 
-For more detailed setups, use the **Schedule Meeting** option.
+**Meet Hour > Schedule Meeting** opens the meeting editor. Each meeting is a WordPress post.
 
-*   **Setting Up a Meeting**:
-    
-    *   Fill in the meeting details—date, time, agenda, and any other preferences.
-        
-    *   You'll have more customization options here compared to an Quick meeting.
-        
-     ![image](/assets/meethour_schedule_meeting_screenshot.png)
-    
-*   **Publishing the Meeting**:
-    
-    *   Click **Publish** to create the meeting.
-        
-    *   You'll receive a **Permalink** to the meeting post.
-        
-    
-*   **Editing the Meeting**:
-    
-    *   After publishing, you'll be redirected to the **Edit Meeting** page.
-        
-    *   Any updates you make here will sync with the Meethour portal.
-        
-    *   The meeting link remains the same even after updates.
-        
-     ![image](/assets/meethour_edit_meeting_page.png)
-    
+*   **Setting up a meeting**:
+
+    *   Enter the meeting name as the title, then fill in **Meeting Details**: passcode, description, date, time, duration, timezone, attendees (your WordPress users), moderators, instructions, general and moderator options, sound controls and **Send Calendar Invite**.
+
+     ![Meeting Details](/assets/meethour_schedule_meeting_screenshot.png)
+
+*   **Scheduling**:
+
+    *   Click **Schedule Meeting**. The meeting is created in Meet Hour and the post gets a permalink (`/join-meeting/<meeting id>/`).
+
+*   **Editing**:
+
+    *   After scheduling, the editor shows the **Meeting ID** and an **Update Meeting** button.
+
+    *   Changes are sent to Meet Hour. The meeting link stays the same.
+
+     ![Edit a meeting](/assets/meethour_edit_meeting_page.png)
+
 
 ### 5\. Manage Meetings
 
-In the **Meetings** section, you can view all meetings created in WordPress and fetch meetings from the Meethour portal.
+**Meet Hour > Meetings** lists the meetings saved in WordPress.
 
-*   **Fetching Meetings**:
-    
-    *   Click on **Fetch Meethour Meetings**.
-        
-    *   Each click fetches 20 meetings from the portal.
-        
-    *   If you have more meetings (e.g., 100), click the button multiple times until all meetings are imported.
-        
-    
-*   **Meeting Details**:
-    
-    *   View **Meeting ID**, **Duration**, **Agenda**, **Meeting Link**, and **External Meeting Link**.
-        
-     ![image](/assets/meethour_upcomming_meetings_screenshot.png)
-    
-*   **Joining Meetings**:
-    
-    *   **Meeting Link**: Opens the meeting within your WordPress site. Invited users will be automatically signed in.
-        
-     ![image](/assets/meethour_join_meeting_page.png) 
+*   **Sync Upcoming Meetings from Meet Hour**: imports your upcoming meetings from Meet Hour, 20 per click. Click again until all are imported. Only upcoming meetings are synced.
 
-    *   **External Link**: Opens the meeting in a new browser tab.
-        
-    
-*   **Shortcodes**:
-    
-    *   Copy the shortcode to embed the meeting in any post or page.
-        
-    
-*   **Managing Meetings**:
-    
-    *   **Edit**, **Move to Trash**, or **Delete** meetings.
-        
-    *   When deleting, you'll be asked if you want to remove the meeting from the Meethour portal as well.
-        
-        *   **Agree**: The meeting is archived and deleted from both WordPress and Meethour.
-            
-        *   **Disagree**: The meeting is removed from WordPress but remains on Meethour.
-            
-        
-    
-*   **Sync Upcoming Meetings**:
-    
-    *   The **Sync Upcoming Meetings from Meethour** button fetches only upcoming meetings.
-        
-    *   _Important_: Only future meetings are synced with this option.
-        
-    
+*   **Meeting details**: **Meeting ID**, **Date & Time**, **Duration**, **Agenda**, **Shortcode**, **Meeting Link** and **External Link**.
+
+     ![Meetings](/assets/meethour_upcomming_meetings_screenshot.png)
+
+*   **Joining meetings**:
+
+    *   **Meeting Link**: opens the meeting inside your WordPress site. The owner joins as the organizer and invited users join signed in.
+
+     ![Join a meeting on the site](/assets/meethour_join_meeting_page.png)
+
+    *   **External Link**: opens the meeting on meethour.io in a new tab.
+
+*   **Shortcodes**: **Copy Shortcode** copies the shortcode that embeds the meeting in any post or page.
+
+*   **Managing meetings**:
+
+    *   **Edit**, **Move to Trash** or **Delete Permanently**.
+
+    *   You are asked whether Meet Hour should change too: moving to trash can archive the meeting in Meet Hour, and deleting permanently can delete it there. Otherwise only the WordPress post changes.
 
 * * *
 
@@ -189,44 +142,19 @@ Recordings
 
 ### 6\. Manage Recordings
 
-Access all your recordings in the **Recordings** section, and fetch new ones from the Meethour portal.
+**Meet Hour > Recordings** lists the recordings saved in WordPress.
 
-*   **Fetching Recordings**:
-    
-    *   Click **Fetch Meethour Recordings**.
-        
-    *   Each click imports 20 recordings.
-        
-    *   For more recordings, click multiple times as needed.
-        
-    
-*   **Recording Details**:
-    
-    *   View **Recording Name**, **Duration**, **Size**, **Recording Link**, and **Recording Date**.
-        
-    
-*   **Viewing Recordings**:
-    
-    *   **Recording Link**: Opens the recording within your WordPress site.
-        
-    *   You can integrate recordings with other plugins or embed them in posts.
-        
-    
-*   **Shortcodes**:
-    
-    *   Copy the shortcode to embed the recording in any post or page.
-        
-    
-*   **Deleting Recordings**:
-    
-    *   Choose whether to delete recordings from the Meethour portal when removing them from WordPress.
-        
-    
-*   **Refresh Shortcodes**:
-    
-    *   If a shortcode expires, use the **Refresh Shortcode** option to update it automatically.
-        
-    
+*   **Fetch Recordings from Meet Hour**: imports your recordings, 20 per click. Click again until all are imported.
+
+*   **Recording details**: **Recording Name**, **Recording Date**, **Size**, **Duration**, **Shortcode**, **Link** (**View Recording**) and **Refresh Shortcode** (time left before the recording link expires, with a button to refresh it).
+
+     ![Recordings](/assets/meethour_recordings_page.png)
+
+*   **Viewing recordings**: **View Recording** plays the recording on your site. **Copy Shortcode** copies the shortcode that embeds it in any post or page.
+
+*   **Deleting recordings**: when you delete a recording permanently, choose **Yes. In Meet Hour also**, **No, Only in WordPress** or **Cancel**.
+
+     ![Delete a recording](/assets/meethour_delete_recording_confirm_box.png)
 
 * * *
 
@@ -235,25 +163,13 @@ Shortcodes
 
 ### 7\. Using Shortcodes
 
-Leverage shortcodes to integrate Meethour functionalities throughout your WordPress site.
+*   **For meetings**: `[meethour meeting_id="your_meeting_id"]` (optional `style="..."` sets the iframe's CSS).
 
-*   **For Meetings**:
-    
-    *   `[meethour meeting_id="your_meeting_id"]`
-        
-    
-*   **For Recordings**:
-    
-    *   `[meethour recording_id="your_recording_id"]`
-        
-    
-*   **How to Use**:
-    
-    *   Copy the relevant shortcode.
-        
-    *   Paste it into any post or page where you want the meeting or recording to appear.
-        
-    
+*   **For recordings**: `[meethour recording_id="your_recording_id"]` (the recording's WordPress post ID, from **Copy Shortcode** on the Recordings screen).
+
+*   **How to use**: copy the shortcode, then add a **Shortcode** block (or paste it in the classic editor) in any post or page.
+
+     ![Adding a shortcode block](/assets/meethour_shortcode_adding.png)
 
 * * *
 
