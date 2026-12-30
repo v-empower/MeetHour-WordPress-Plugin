@@ -1,11 +1,9 @@
 <?php
 if (! defined('ABSPATH')) exit; // Exit if accessed directly
 
-require(MEETHOUR_PLUGIN_FILE  . 'vendor/autoload.php');
-require(MEETHOUR_PLUGIN_FILE  . 'vendor/meethour/php-sdk/src/autoload.php');
+require_once MEETHOUR_PLUGIN_FILE . 'includes/bootstrap.php';
 
 
-use MeetHourApp\Services\MHApiService;
 use MeetHourApp\Types\UpcomingMeetings;
 use MeetHourApp\Types\ArchiveMeeting;
 use MeetHourApp\Types\DeleteMeeting;
@@ -160,8 +158,11 @@ function meethour_exclude_past_meetings($query)
 
 function meethour_fetch_upcoming_meetings()
 {
-    $meetHourApiService = new MHApiService();
-    $access_token = get_option('meethour_access_token', '');
+    if (wp_doing_ajax()) {
+        mhvconf_meethour_check_ajax('upcomming_meetings_nonce');
+    }
+    $meetHourApiService = mhvconf_meethour_legacy_api();
+    $access_token = mhvconf_meethour_access_token();
 
     $current_page = get_option('mhvconf_meetings_current_page', 1);
     $total_pages  = get_option('mhvconf_meetings_total_pages', null);
@@ -241,7 +242,6 @@ function meethour_fetch_upcoming_meetings()
 }
 
 add_action('wp_ajax_meethour_fetch_upcoming_meetings', 'meethour_fetch_upcoming_meetings');
-add_action('wp_ajax_nopriv_meethour_fetch_upcoming_meetings', 'meethour_fetch_upcoming_meetings');
 
 
 add_action('wp_trash_post', 'mhvconf_Archive_Meethour_Post', 1, 1);
@@ -256,12 +256,16 @@ function mhvconf_Archive_Meethour_Post($post_id)
     parse_str($query, $params);
     $meeting_archive = $params['meeting_trash'];
     if ($meeting_archive == 'yes') {
-        $meetHourApiService = new MHApiService();
+        $meetHourApiService = mhvconf_meethour_legacy_api();
         $post = get_post($post_id);
         $post_type = $post->post_type;
-        $token = get_option('meethour_access_token', '');
+        $token = mhvconf_meethour_access_token();
         if ($post_type == 'mhvconf_meetings') {
             $meeting_id = get_post_meta($post_id, 'meeting_id', true);
+            if (empty($meeting_id)) {
+                set_transient('meethour_error_message', 'Meet Hour: this meeting has no Meet Hour meeting ID, so it cannot be archived there.', 30);
+                return;
+            }
             $body = new ArchiveMeeting($meeting_id);
             $response = $meetHourApiService->archiveMeeting($token, $body);
             if ($response->success == false) {
@@ -285,10 +289,10 @@ function mhvconf_erase_meet_post($post_id)
     $meeting_delete = $params['meeting_delete'];
     $recording_delete = $params['recording_delete'];
 
-    $meetHourApiService = new MHApiService();
+    $meetHourApiService = mhvconf_meethour_legacy_api();
     $post = get_post($post_id);
     $post_type = $post->post_type;
-    $token = get_option('meethour_access_token', '');
+    $token = mhvconf_meethour_access_token();
     $meeting_id = get_post_meta($post_id, 'meeting_id', true);
 
     if ($meeting_delete == 'yes') {
@@ -572,9 +576,10 @@ add_filter('register_post_type_args', 'mhvconf_meetings_update_post_type_args', 
 function mhvconf_meetings_post_status_filter()
 {
     global $post_type;
-    global $post_status;
 
     if ('mhvconf_meetings' === $post_type) {
+        // The global $post_status is an array on edit.php; the selected filter is the request's post_status.
+        $current = isset($_GET['post_status']) ? sanitize_key(wp_unslash($_GET['post_status'])) : 'all'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only list filter
         $statuses = array(
             'all'      => __('All statuses', 'meet-hour-video-conference'),
             'publish'  => __('Published', 'meet-hour-video-conference'),
@@ -585,7 +590,7 @@ function mhvconf_meetings_post_status_filter()
     ?>
         <select name="post_status">
             <?php foreach ($statuses as $status => $label) : ?>
-                <option value="<?php echo esc_attr($status); ?>" <?php selected($post_status, $status); ?>>
+                <option value="<?php echo esc_attr($status); ?>" <?php selected($current, $status); ?>>
                     <?php echo esc_html($label); ?>
                 </option>
             <?php endforeach; ?>
@@ -703,3 +708,4 @@ add_action('init', function () {
         $wp_rewrite->set_permalink_structure('?p=/%post_id%/');
     }
 });
+

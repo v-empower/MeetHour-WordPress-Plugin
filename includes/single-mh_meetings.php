@@ -3,16 +3,14 @@
 if (!defined('ABSPATH')) exit; // Exit if accessed directly
 
 
-use MeetHourApp\Services\MHApiService;
 use MeetHourApp\Types\GenerateJwt;
 
-require(MEETHOUR_PLUGIN_FILE  . 'vendor/autoload.php');
-require(MEETHOUR_PLUGIN_FILE  . 'vendor/meethour/php-sdk/src/autoload.php');
+require_once MEETHOUR_PLUGIN_FILE . 'includes/bootstrap.php';
 
-$user = get_user(get_current_user_id());
+$user = wp_get_current_user(); // get_user() only exists in recent WordPress versions
 $post_id = get_the_ID();
-$meetHourApiService = new MHApiService();
-$token = get_option('meethour_access_token', '');
+$meetHourApiService = mhvconf_meethour_legacy_api();
+$token = mhvconf_meethour_access_token();
 $meeting_id = get_post_meta($post_id, 'meeting_id', true);
 
 $join_url = get_post_meta($post_id, 'join_url', true);
@@ -54,7 +52,7 @@ if (!empty($meeting_id)) {
     $plugin_url = MEETHOUR_PLUGIN_FILE;
     wp_register_script(
         'mhvconf-meethour-sdk',
-        "https://api.meethour.io/libs/v2.4.6/external_api.min.js?apiKey='" . esc_html(get_option('meethour_api_key', '')) . "'",
+        "https://api.meethour.io/libs/v2.4.6/external_api.min.js?apiKey=" . rawurlencode(get_option('meethour_api_key', '')),
         array(),
         '1.0.0',
         true

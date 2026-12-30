@@ -267,9 +267,12 @@ function mhvconf_meethour_admin_enqueue_scripts($hook_suffix)
         if (!APIoptions) {
         return;
         }
-        var options = JSON.parse(APIoptions.innerText);
-        var keys = Object.keys(options);
-        if (keys[0] == 0) { keys = Object.values(options); }
+        var options;
+        try { options = JSON.parse(APIoptions.innerText); } catch (e) { return; }
+        if (!options || typeof options !== 'object') { return; }
+        // A list of enabled keys, or a settings object (from a synced meeting) where a key set to 0/false is off, e.g. PRESENTATION_MODE: 0.
+        var keys = Array.isArray(options) ? options : Object.keys(options).filter(function(k) { var v = options[k]; return !(v === 0 || v === '0' || v === false || v === null || v === ''); });
+        if (!Array.isArray(options) && keys[0] == 0) { keys = Object.values(options); }
         console.log('Enabled Options Array', keys);
         updateCheckboxes(keys);
         }
