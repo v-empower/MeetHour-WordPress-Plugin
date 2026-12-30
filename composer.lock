@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7e0b590e0974cb925d4bdcb4608e568b",
+    "content-hash": "cb5a94f92b8ccf1a04b3aaa10329d4cf",
     "packages": [
         {
             "name": "carbonphp/carbon-doctrine-types",
@@ -491,16 +491,16 @@
         },
         {
             "name": "meethour/php-sdk",
-            "version": "dev-feat/v1.2-full-coverage",
+            "version": "dev-master",
             "source": {
                 "type": "git",
                 "url": "https://github.com/v-empower/MeetHour-PHP-SDK.git",
-                "reference": "1b1df81177ef9474790d011112884fc4b44e91c7"
+                "reference": "2cd3f5e955e0367ce01a0736059164e6fd64146b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/v-empower/MeetHour-PHP-SDK/zipball/1b1df81177ef9474790d011112884fc4b44e91c7",
-                "reference": "1b1df81177ef9474790d011112884fc4b44e91c7",
+                "url": "https://api.github.com/repos/v-empower/MeetHour-PHP-SDK/zipball/2cd3f5e955e0367ce01a0736059164e6fd64146b",
+                "reference": "2cd3f5e955e0367ce01a0736059164e6fd64146b",
                 "shasum": ""
             },
             "require": {
@@ -514,6 +514,7 @@
             "suggest": {
                 "illuminate/support": "For the Laravel service provider (MeetHourApp\\Services\\MHApiServiceProvider)."
             },
+            "default-branch": true,
             "type": "library",
             "extra": {
                 "laravel": {
@@ -557,10 +558,10 @@
                 "webinar"
             ],
             "support": {
-                "source": "https://github.com/v-empower/MeetHour-PHP-SDK/tree/feat/v1.2-full-coverage",
+                "source": "https://github.com/v-empower/MeetHour-PHP-SDK/tree/master",
                 "issues": "https://github.com/v-empower/MeetHour-PHP-SDK/issues"
             },
-            "time": "2026-12-23T07:31:23+00:00"
+            "time": "2026-12-30T12:06:58+00:00"
         },
         {
             "name": "nesbot/carbon",
@@ -1680,7 +1681,7 @@
         },
         {
             "package": "meethour/php-sdk",
-            "version": "dev-feat/v1.2-full-coverage",
+            "version": "9999999-dev",
             "alias": "1.2.0",
             "alias_normalized": "1.2.0.0"
         }

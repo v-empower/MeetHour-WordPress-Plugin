@@ -1,6 +1,6 @@
 {
     "require": {
-        "meethour/php-sdk": "dev-feat/v1.2-full-coverage as 1.2.0",
+        "meethour/php-sdk": "dev-master as 1.2.0",
         "meethour/meethour-ical-generator": "dev-feat/carbon-3 as dev-master"
     },
     "repositories": [
